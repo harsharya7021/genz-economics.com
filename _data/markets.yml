@@ -36,12 +36,11 @@ tickers:
   - 85021.023
 - symbol: USD / INR
   code: FX
-  value: '92.67'
-  change: −0.62
-  pct: −0.66%
-  dir: down
+  value: '92.91'
+  change: '+0.24'
+  pct: +0.26%
+  dir: up
   spark:
-  - 93.93
   - 94.04
   - 94.24
   - 93.92
@@ -49,6 +48,7 @@ tickers:
   - 93.47
   - 93.29
   - 92.67
+  - 92.91
 - symbol: 10Y G-Sec
   code: IN10Y
   value: 6.72%
