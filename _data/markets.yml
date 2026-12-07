@@ -2,38 +2,38 @@
 # USD/INR) are refreshed each weekday morning by the market-data workflow;
 # the India 10Y G-Sec line is maintained by hand. Do not hand-edit the
 # live tickers — the job overwrites them.
-as_of: 4 Dec 2026
+as_of: 7 Dec 2026
 tickers:
 - symbol: NIFTY 50
   code: ^NSEI
-  value: 25,656.45
-  change: '+7.95'
-  pct: +0.03%
+  value: 25,921.20
+  change: '+222.30'
+  pct: +0.87%
   dir: up
   spark:
-  - 25819.25
   - 25884.5
   - 25607.199
   - 26150.551
   - 25893.25
   - 25670.0
   - 25648.5
-  - 25656.449
+  - 25698.9
+  - 25921.199
 - symbol: SENSEX
   code: BSE
-  value: 83,493.29
-  change: '+125.92'
-  pct: +0.15%
+  value: 84,199.85
+  change: '+402.91'
+  pct: +0.48%
   dir: up
   spark:
-  - 83938.281
   - 84328.594
   - 83339.258
   - 85021.023
   - 84483.078
   - 83630.688
   - 83367.367
-  - 83493.289
+  - 83796.938
+  - 84199.852
 - symbol: USD / INR
   code: FX
   value: '92.91'
