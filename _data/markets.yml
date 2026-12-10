@@ -21,9 +21,9 @@ tickers:
   - 25963.35
 - symbol: SENSEX
   code: BSE
-  value: 84,492.79
-  change: '+85.85'
-  pct: +0.10%
+  value: 84,512.45
+  change: '+105.52'
+  pct: +0.13%
   dir: up
   spark:
   - 85021.023
@@ -33,7 +33,7 @@ tickers:
   - 83796.938
   - 84478.133
   - 84406.938
-  - 84492.789
+  - 84512.453
 - symbol: USD / INR
   code: FX
   value: '92.97'
