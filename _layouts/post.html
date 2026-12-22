@@ -83,7 +83,7 @@ layout: default
     })();
     </script>
 
-    {% if page.session %}{% include lecture-player.html title=page.title session=page.session stream_id=page.stream_id %}<script src="{{ '/assets/js/lecture-gate.js' | relative_url }}" defer></script>{% endif %}
+    {% if page.session %}{% include lecture-player.html title=page.title session=page.session stream_id=page.stream_id %}{% endif %}
 
     <div class="read-aloud-bar" data-tts>
       <button type="button" class="ra-btn" data-tts-play data-tts-src="#postBodyText" data-tts-idle="Listen to this note" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> <span data-tts-label>Listen to this note</span></button>
@@ -104,20 +104,34 @@ layout: default
         From Prof. Tantri's ISB sessions — read the footnotes, that's where half the useful stuff hides. For the cohort; please don't redistribute.
       </p>
 
-      <nav class="post-nav">
-        {% if page.previous %}
-          <a class="prev" href="{{ page.previous.url | relative_url }}">
+      {% comment %}
+        Jekyll's own page.previous / page.next walk every post, unpublished
+        drafts included. Sessions step to the next session, because the course
+        builds; other notes step through whatever is published, by date.
+      {% endcomment %}
+      {% assign pool = site.posts | where_exp: "p", "p.draft != true" %}
+      {% if page.session %}{% assign pool = pool | where_exp: "p", "p.session" %}{% endif %}
+      {% assign newer = nil %}{% assign older = nil %}{% assign here = false %}
+      {% for p in pool %}
+        {% if here %}{% assign older = p %}{% break %}{% endif %}
+        {% if p.url == page.url %}{% assign here = true %}{% else %}{% assign newer = p %}{% endif %}
+      {% endfor %}
+      {% if here %}
+      <nav class="post-nav" aria-label="More notes">
+        {% if older %}
+          <a class="prev" href="{{ older.url | relative_url }}">
             <span class="post-nav-eyebrow">← Previous</span>
-            <span class="post-nav-title">{{ page.previous.title }}</span>
+            <span class="post-nav-title">{{ older.title }}</span>
           </a>
         {% endif %}
-        {% if page.next %}
-          <a class="next" href="{{ page.next.url | relative_url }}">
+        {% if newer %}
+          <a class="next" href="{{ newer.url | relative_url }}">
             <span class="post-nav-eyebrow">Next →</span>
-            <span class="post-nav-title">{{ page.next.title }}</span>
+            <span class="post-nav-title">{{ newer.title }}</span>
           </a>
         {% endif %}
       </nav>
+      {% endif %}
     </footer>
   </div>
 </article>

@@ -28,10 +28,6 @@ kramdown:
 plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
-  - jekyll-paginate
-
-paginate: 10
-paginate_path: "/page:num/"
 
 # Collections / defaults
 defaults:
@@ -46,6 +42,15 @@ defaults:
       path: ""
     values:
       image: /assets/img/og-default.png
+  # Not pages for readers: keep them out of sitemap.xml
+  - scope:
+      path: "admin"
+    values:
+      sitemap: false
+  - scope:
+      path: "google7e81863d55202242.html"
+    values:
+      sitemap: false
 
 # Site metadata
 author:
@@ -80,46 +85,54 @@ stream_customer_code: "ymvws9hh7xkt34jv"
 # once (creates the Stream signing key, sets STREAM_SIGNING_KEY_ID/PEM).
 stream_token_worker: "https://gze-stream-token.harsharya7021.workers.dev"
 
-# Skip noise — internal docs and tooling must never hit the Jekyll build
-# (GH Pages renders markdown even without front matter, and these contain
-# literal {% raw %}Liquid{% endraw %} snippets that break it)
+# ─────────────────────────────────────────────────────────────
+# What must never be published
+# ─────────────────────────────────────────────────────────────
+# Jekyll copies EVERY file in this folder to the public site unless it is
+# listed here (names starting with "_" or "." are skipped on their own).
+# GitHub Pages also renders markdown without front matter, and some of these
+# files hold literal {% raw %}Liquid{% endraw %} that would break the build.
+# Added a new internal file or folder? Add it here too — `tests/site_check.py`
+# fails the check if anything internal reaches the built site.
 exclude:
+  # tooling
   - Gemfile
   - Gemfile.lock
   - vendor
   - node_modules
+  - package.json
+  - package-lock.json
+  - .github
+  - tests
+  - scripts
+  - render.yaml
+  - "*.command"                      # every double-click script, present and future
+  - helios-setup.sh
+  # server code and database rules (deployed separately, never part of the site)
+  - cloudflare
+  - automation
+  - firebase.json
+  - .firebaserc
+  - firestore.rules
+  # font sources: pages use the .woff files, and the originals are licensed
+  - assets/fonts/*.ttf
+  # local previews
   - _backup_pre-reskin*
-  - landing-v2-PREVIEW.html          # throwaway local previews — never publish
+  - landing-v2-PREVIEW.html
   - corporate-finance-v9-PREVIEW.html
-  - SEO-AUDIT.md
-  - "Preview Site.command"
-  - finish-video-gate.command
-  - finish-lock-videos.command
-  - lock-july-videos.command
-  - upload-class4-stream.command
-  - finish-decap.command
+  # internal documents
   - README.md
+  - HANDOFF.md
+  - ARCHITECTURE.md
   - CONTRIBUTING.md
   - MODERATORS.md
   - CODE_OF_CONDUCT.md
-  - .github
-  - HANDOFF.md
+  - LICENSE
+  - SEO-AUDIT.md
   - SPEC-KARMA-GATING.md
-  - ARCHITECTURE.md
   - VOICE-TANTRI.md
   - VOICE-RAW-TANTRI.md
   - COMMENTS-SETUP.md
+  - VIDEO-SETUP.md
   - DEPLOY.md
   - DEPLOY-RENDER.md
-  - VIDEO-SETUP.md
-  - LICENSE
-  - automation
-  - scripts
-  - render.yaml
-  - landing-v2-PREVIEW.html
-  - corporate-finance-v9-PREVIEW.html
-  - helios-setup.sh
-
-# build 1783250404
-# rebuild 1783252964
-# rebuild 1783292071
