@@ -16,12 +16,13 @@ on a session once you give it that video's ID. `lectures_enabled` is already `tr
 yet on Stream, asks which one, and does the rest: creates the upload with
 `requireSignedURLs` set *at creation*, uploads in resumable 50 MiB chunks (re-run it
 after a dropped connection and it continues from the server's byte offset), waits for
-transcoding, attaches captions, **verifies the HLS manifest returns 401 and aborts if it
-doesn't**, then writes `stream_id` into the post and pushes. Your API token is prompted
-hidden, never written to disk, and unset on exit.
+transcoding, attaches captions, **stops unless the video answers 401 to a stranger**, then
+writes `stream_id` into the post and pushes. If something fails after the upload, run it
+again: it carries on with the same video. Your API token is prompted hidden and never written
+to a file; it can go into your Mac's Keychain if you say so.
 
-The per-session scripts it replaces (`upload-class4-stream.command`) are kept only for
-reference. Adding a new session = adding one line to the `ROWS` catalogue at the top.
+There is no list to maintain. The script finds the recording from the session folder, the
+date from its filename, and the session number and title from the post.
 
 ## Per video (the manual path, if you ever need it)
 1. **Upload** the recording in the Stream dashboard (drag-and-drop the `.mp4`), or via
@@ -42,10 +43,9 @@ reference. Adding a new session = adding one line to the `ROWS` catalogue at the
    curl -s -o /dev/null -w '%{http_code}\n' \
      "https://customer-ymvws9hh7xkt34jv.cloudflarestream.com/<UID>/manifest/video.m3u8"
    ```
-   To sweep every video at once, run `./lock-july-videos.command` — it re-checks the
-   whole library and exits non-zero if anything is open. (Needs a Cloudflare API token:
-   profile → API Tokens → Custom → **Account · Cloudflare Stream · Edit**. Account-level,
-   not zone-level, and `Edit`, not `Read` — either mistake returns "Authentication error".)
+   To check every video at once, double-click `check-video-locks.command`. It needs no
+   token and changes nothing. GitHub runs the same check every Monday and emails you if a
+   video is open.
 3. Copy the video's **UID** (e.g. `a1b2c3d4e5f6...`).
 4. Add it to that session's note front-matter:
    ```
@@ -64,9 +64,9 @@ reference. Adding a new session = adding one line to the `ROWS` catalogue at the
   Every video must have `requireSignedURLs: true` or it sits outside that gate —
   see step 2. The player is also download-deterred (no direct file, right-click/Save
   blocked, watermark); see ARCHITECTURE.md.
-- Keep ops scripts out of the build. Anything like `*.command` must be added to
-  `exclude:` in `_config.yml`, or Jekyll copies it into `_site/` and serves it from the
-  live site. `finish-lock-videos.command` was public this way until 2026-07-26.
+- Keep ops files out of the build. `exclude:` in `_config.yml` covers `*.command`,
+  `scripts/`, `tests/` and `cloudflare/`; a new kind of internal file has to be added there,
+  or Jekyll serves it from the live site. `tests/site_check.py` fails if one slips through.
 - Recording resolution is whatever Zoom produces, and it follows the recording host's
   connection — a host on poor bandwidth yields a low-res file with no higher-quality
   version to fall back on. Class 3 (19 Jul 2026) came out at 640x360 for this reason.

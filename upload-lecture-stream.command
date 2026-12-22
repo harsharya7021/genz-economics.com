@@ -10,8 +10,12 @@
 #   folder, the date from the filename, and the session number and title from the
 #   post — so a new lecture needs no change to this file, ever.
 #
-#   Or from a terminal:
-#     bash "$HOME/Library/Mobile Documents/com~apple~CloudDocs/Creative-Projects/Tantri Prof Series/genz-economics-site-repo/upload-lecture-stream.command"
+#   Or from a terminal:   bash <this repo>/upload-lecture-stream.command
+#
+#   The repo can live anywhere: this file finds it from its own place. The Zoom
+#   folders are looked for beside the repo first, then in the Tantri Prof Series
+#   folder in iCloud Drive. Somewhere else entirely:
+#     GZE_RECORDINGS="/path/to/the/session/folders" bash upload-lecture-stream.command
 #
 #   Replaces the per-session scripts (upload-class4-stream.command etc.). It will:
 #     1. check your token against the Stream API;
@@ -22,8 +26,12 @@
 #        connection and it picks up from the server's byte offset instead of
 #        starting over (a 446 MB single PATCH is a coin-flip on home broadband);
 #     4. wait for transcoding, attach English captions from the Zoom VTT;
-#     5. verify the HLS manifest returns 401 without a token — and abort if it doesn't;
-#     6. write stream_id into the post's front matter, commit, push.
+#     5. verify the HLS manifest returns 401 without a token — and stop on ANY other
+#        answer, since only 401 proves the lock;
+#     6. write stream_id into the post's front matter, commit that one file, push —
+#        and say plainly if the push didn't go through.
+#   If anything after the upload fails, run the file again: it remembers the video
+#   and carries on from there instead of uploading a second copy.
 #
 #   Token: profile → API Tokens → Create Token → Custom token
 #          Permission: Account · Cloudflare Stream · Edit
@@ -40,8 +48,14 @@ set -euo pipefail
 
 ACCOUNT="8339f8f6a38fa588539972b652e42c32"
 CUST="customer-ymvws9hh7xkt34jv.cloudflarestream.com"
-BASE="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Creative-Projects/Tantri Prof Series"
-REPO="$BASE/genz-economics-site-repo"
+REPO="$(cd "$(dirname "$0")" && pwd)"
+BASE="${GZE_RECORDINGS:-}"
+if [ -z "$BASE" ]; then
+  if compgen -G "$REPO/../*/GMT*_Recording_*.mp4" >/dev/null; then BASE="$(cd "$REPO/.." && pwd)"
+  else BASE="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Creative-Projects/Tantri Prof Series"; fi
+fi
+[ -d "$BASE" ] || { echo "Can't find the folder with the Zoom recordings: $BASE"; exit 1; }
+[ -d "$REPO/_posts" ] || { echo "This file has to stay inside the site repo (no _posts folder beside it)."; exit 1; }
 CHUNK=$((50 * 1024 * 1024))     # 50 MiB — must stay a multiple of 256 KiB for tus
 
 # ── auto-discovery: no catalogue to maintain ────────────────────────────────
@@ -93,7 +107,7 @@ AVAIL=()
 for r in "${ROWS[@]}"; do
   IFS='|' read -r S DIR MP4N VTTN POSTN TITLE <<< "$r"
   MP4="$BASE/$DIR/$MP4N"; POST="$REPO/_posts/$POSTN"
-  if grep -q '^stream_id: [0-9a-f]' "$POST" 2>/dev/null; then
+  if grep -q '^stream_id: [0-9a-f]' "$POST" 2>/dev/null && ! grep -qs '^ST_UPLOADED=1' "$BASE/$DIR/.stream-upload-state"; then
     printf "   %-3s already live  · %s\n" "$S" "$TITLE"
     continue
   fi
@@ -205,13 +219,13 @@ if [ -n "$SAVE_TOKEN" ]; then
 fi
 
 # ── 2 · create (or resume) the tus upload ──────────────────────────────────
-LOCATION=""; UID_=""
+LOCATION=""; UID_=""; UPLOADED=""
 if [ -f "$STATE" ]; then
   # shellcheck disable=SC1090
   source "$STATE"
   if [ "${ST_SIZE:-0}" = "$SIZE" ] && [ -n "${ST_LOCATION:-}" ]; then
-    LOCATION="$ST_LOCATION"; UID_="${ST_UID:-}"
-    echo "[2/6] Resuming the upload started earlier (UID ${UID_:-<pending>})…"
+    LOCATION="$ST_LOCATION"; UID_="${ST_UID:-}"; UPLOADED="${ST_UPLOADED:-}"
+    echo "[2/6] Picking up the upload started earlier (UID ${UID_:-<pending>})…"
   else
     rm -f "$STATE"
   fi
@@ -235,17 +249,29 @@ if [ -z "$LOCATION" ]; then
 fi
 
 # ── 3 · chunked, resumable upload ──────────────────────────────────────────
-OFFSET=$(curl -sS -I -X HEAD "$LOCATION" -H "Tus-Resumable: 1.0.0" \
-  | awk 'tolower($1)=="upload-offset:"{print $2}' | tr -d '\r')
-OFFSET=${OFFSET:-0}
-echo "[3/6] Uploading from byte $OFFSET of $SIZE (50 MiB chunks; Ctrl-C is safe — re-run to resume)…"
+if [ -n "$UPLOADED" ]; then
+  OFFSET=$SIZE
+  echo "[3/6] Already uploaded in full last time — skipping."
+else
+  OFFSET=$(curl -sS -I -X HEAD "$LOCATION" -H "Tus-Resumable: 1.0.0" \
+    | awk 'tolower($1)=="upload-offset:"{print $2}' | tr -d '\r')
+  OFFSET=${OFFSET:-0}
+  echo "[3/6] Uploading from byte $OFFSET of $SIZE (50 MiB chunks; Ctrl-C is safe — re-run to resume)…"
+fi
 
 TMPCHUNK=$(mktemp -t gzestream); trap 'rm -f "$TMPCHUNK"' EXIT
 START_TS=$(date +%s)
 while [ "$OFFSET" -lt "$SIZE" ]; do
   REMAIN=$(( SIZE - OFFSET ))
   THIS=$CHUNK; [ "$REMAIN" -lt "$CHUNK" ] && THIS=$REMAIN
-  tail -c +$(( OFFSET + 1 )) "$MP4" | head -c "$THIS" > "$TMPCHUNK"
+  # Not `tail | head`: head stops reading after its 50 MiB, tail is killed for
+  # writing on, and with pipefail that ended this script right here, silently,
+  # on every recording longer than one chunk.
+  python3 -c 'import sys
+src, at, size, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+with open(src, "rb") as f, open(out, "wb") as o:
+    f.seek(at)
+    o.write(f.read(size))' "$MP4" "$OFFSET" "$THIS" "$TMPCHUNK"
 
   NEWOFF=""; TRY=1
   while [ -z "$NEWOFF" ] && [ "$TRY" -le 3 ]; do
@@ -272,15 +298,19 @@ while [ "$OFFSET" -lt "$SIZE" ]; do
   printf "      %3d%%  (%d/%d MB, ~%d Mb/s)\n" "$PCT" $(( OFFSET / 1048576 )) $(( SIZE / 1048576 )) \
     $(( OFFSET * 8 / ELAPSED / 1000000 ))
 done
-rm -f "$STATE"
-echo "      upload complete"
+[ -n "$UPLOADED" ] || echo "      upload complete"
 
 if [ -z "${UID_:-}" ]; then
+  # Ask by the exact name. A search for "Session 1" also returns Sessions 10 to 19.
   UID_=$(curl -sS "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/stream?search=Session%20$S" \
     -H "Authorization: Bearer $CF_TOKEN" \
-    | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"][0]["uid"])')
+    | python3 -c 'import json, sys
+found = [v["uid"] for v in json.load(sys.stdin)["result"] if (v.get("meta") or {}).get("name") == sys.argv[1]]
+print(found[0] if len(found) == 1 else "")' "$TITLE") || true
+  [ -n "$UID_" ] || { echo "FAILED: uploaded, but Cloudflare lists no single video named"; echo "        \"$TITLE\". Find its ID in the Stream dashboard and put it in the post as stream_id."; exit 1; }
   echo "      UID: $UID_"
 fi
+printf 'ST_LOCATION=%q\nST_UID=%q\nST_SIZE=%q\nST_UPLOADED=1\n' "$LOCATION" "$UID_" "$SIZE" > "$STATE"
 
 # ── 4 · wait for transcoding, then captions ────────────────────────────────
 echo "[4/6] Waiting for Cloudflare to finish transcoding…"
@@ -306,28 +336,56 @@ else
 fi
 
 # ── 6 · verify the lock, then wire it into the post ────────────────────────
-echo "[6/6] Verifying the lock (401 = correct, 200 = OPEN, abort)…"
-CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://$CUST/$UID_/manifest/video.m3u8")
-echo "      manifest returns $CODE"
-if [ "$CODE" = "200" ]; then
+echo "[6/6] Verifying the lock (401 without a token is the only right answer)…"
+CODE=""
+for i in 1 2 3 4 5 6; do
+  CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://$CUST/$UID_/manifest/video.m3u8" || true)
+  echo "      manifest returns $CODE"
+  { [ "$CODE" = "401" ] || [ "$CODE" = "200" ]; } && break
+  sleep 10
+done
+if [ "$CODE" != "401" ]; then
   echo ""
-  echo "FAILED: the video is publicly fetchable with just the UID."
-  echo "        Open the Stream dashboard → this video → Settings → tick Require Signed URLs → SAVE,"
-  echo "        then re-run this file. stream_id was NOT written; nothing is published."
+  if [ "$CODE" = "200" ]; then
+    echo "FAILED: the video is publicly fetchable with just the UID."
+    echo "        Open the Stream dashboard → this video → Settings → tick Require Signed URLs → SAVE,"
+    echo "        then run this file again. It will not upload the lecture a second time."
+  else
+    echo "FAILED: could not confirm the lock (got $CODE, wanted 401)."
+    echo "        Usually Cloudflare is still processing. Run this file again in a few minutes."
+  fi
+  echo "        stream_id was NOT written; nothing is published."
   exit 1
 fi
 
 cd "$REPO"
-if grep -q '^stream_id:' "$POST"; then
-  sed -i '' "s/^stream_id:.*/stream_id: $UID_/" "$POST"
-else
-  sed -i '' "s/^session: $S\$/session: $S\nstream_id: $UID_/" "$POST"
-fi
+python3 - "$POST" "$UID_" <<'PY'
+import re, sys
+path, uid = sys.argv[1:]
+text = open(path, encoding="utf-8").read()
+top = re.match(r"---\n(.*?\n)---\n", text, re.S)
+if not top:
+    sys.exit("FAILED: %s has no front matter. Nothing is published." % path)
+front = re.sub(r"^stream_id:.*\n", "", top.group(1), flags=re.M)
+front = re.sub(r"^(session:.*\n)", lambda m: m.group(1) + "stream_id: " + uid + "\n", front, count=1, flags=re.M)
+if "stream_id: " + uid not in front:
+    sys.exit("FAILED: no `session:` line in %s to put the video under. Nothing is published." % path)
+open(path, "w", encoding="utf-8").write("---\n" + front + "---\n" + text[top.end():])
+PY
 grep -n "^session:\|^stream_id:" "$POST"
 
-git add "$POST" upload-lecture-stream.command
-git commit -m "Session $S: attach Stream recording ($UID_), locked, captions attached"
-git pull --rebase origin main && git push origin main
+# only this post goes into the commit, whatever else is lying around
+WITH=$([ -n "$VTT" ] && echo "with captions" || echo "no captions yet")
+git add -- "$POST"
+git diff --cached --quiet -- "$POST" || git commit -m "Session $S: attach Stream recording ($UID_), $WITH" -- "$POST"
+if ! { git pull --rebase --autostash origin main && git push origin HEAD:main; }; then
+  echo ""
+  echo "NOT PUBLISHED. The recording is uploaded, locked and written into the post,"
+  echo "but the push to GitHub didn't go through — the reason is just above."
+  echo "Run this file again once that is sorted; it will not upload the lecture again."
+  exit 1
+fi
+rm -f "$STATE"
 
 unset CF_TOKEN
 echo ""

@@ -1,0 +1,19 @@
+# Every Monday: does each lecture video still refuse a stranger? GitHub emails the
+# owner if one doesn't. By hand: check-video-locks.command.
+name: Video locks (weekly)
+
+on:
+  schedule:
+    - cron: "41 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  locks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_video_locks.py
