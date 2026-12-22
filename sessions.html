@@ -24,7 +24,7 @@ description: "One macroeconomics lecture a week from an ISB classroom — chapte
       <h2>Latest session</h2>
       {% unless site.lectures_enabled %}<span class="feed-link" style="color:var(--ink-soft)">recordings land Wednesdays</span>{% endunless %}
     </div>
-    {% include lecture-player.html title=featured.title session=featured.session duration="1:04:00" recorded=featured.date stream_id=featured.stream_id %}
+    {% include lecture-player.html title=featured.title session=featured.session recorded=featured.date stream_id=featured.stream_id %}
 
     <div class="section-head" style="margin-top:2.5rem">
       <h2>All sessions</h2>
@@ -51,6 +51,6 @@ description: "One macroeconomics lecture a week from an ISB classroom — chapte
       </a>
       {% endfor %}
     </div>
-    <p class="w-note" style="margin-top:1.2rem">Recordings are uploaded with Wednesday's poll; notes publish the same evening as the class. Chapters come from the session pipeline — jump straight to the part you forgot.</p>
+    <p class="w-note" style="margin-top:1.2rem">Recordings are uploaded with Wednesday's poll; notes publish the same evening as the class.</p>
   </div>
 </section>

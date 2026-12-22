@@ -25,7 +25,7 @@ permalink: /wage-watch/
       <form class="ww-form" data-ww-form>
         <div class="ww-q">
           <p class="ww-label">Your vantage point</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Vantage" data-ww="vantage">
+          <div class="ww-chips" role="group" aria-label="Vantage" data-ww="vantage">
             <button type="button" data-v="hiring">I hire / set salaries</button>
             <button type="button" data-v="business">I run a business</button>
             <button type="button" data-v="salaried">Salaried, watching my own market</button>
@@ -35,7 +35,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">Sector you see most closely</p>
-          <select class="ww-select" data-ww="sector">
+          <select class="ww-select" data-ww="sector" aria-label="Sector you see most closely">
             <option value="">— pick one —</option>
             <option>Manufacturing</option><option>Construction / real estate</option>
             <option>IT / software services</option><option>BFSI</option>
@@ -48,7 +48,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">Where</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Location" data-ww="tier">
+          <div class="ww-chips" role="group" aria-label="Location" data-ww="tier">
             <button type="button" data-v="metro">Metro</button>
             <button type="button" data-v="tier2">Tier-2 city</button>
             <button type="button" data-v="tier3">Tier-3 / town</button>
@@ -59,7 +59,7 @@ permalink: /wage-watch/
         <div class="ww-q">
           <p class="ww-label">Pay band of the people you are describing</p>
           <p class="ww-sublabel">The floor behaves differently by band — above ₹10 lakh a 6% hike reads as a pay cut against school fees; below it, it bites harder. Pick the band your answers below are about.</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Pay band" data-ww="band">
+          <div class="ww-chips" role="group" aria-label="Pay band" data-ww="band">
             <button type="button" data-v="lt3">Under ₹3 L / yr</button>
             <button type="button" data-v="3to10">₹3–10 L</button>
             <button type="button" data-v="10to25">₹10–25 L</button>
@@ -69,7 +69,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">Wages at the lower end — helpers, drivers, guards, entry-level, contract staff — over the last 6 months</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Wage direction" data-ww="wages">
+          <div class="ww-chips" role="group" aria-label="Wage direction" data-ww="wages">
             <button type="button" data-v="falling">Falling</button>
             <button type="button" data-v="flat">Flat</button>
             <button type="button" data-v="up5">Up a little (&lt;5%)</button>
@@ -81,7 +81,7 @@ permalink: /wage-watch/
         <div class="ww-q">
           <p class="ww-label">The last actual hike those people got</p>
           <p class="ww-sublabel">What was paid, not what was asked. The gap between this and the walk-away number below is the pressure reading.</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Actual hike" data-ww="hike">
+          <div class="ww-chips" role="group" aria-label="Actual hike" data-ww="hike">
             <button type="button" data-v="none">None / cut</button>
             <button type="button" data-v="lt5">Under 5%</button>
             <button type="button" data-v="5to8">5–8%</button>
@@ -94,7 +94,7 @@ permalink: /wage-watch/
         <div class="ww-q ww-q--key">
           <p class="ww-label">The one that matters — the walk-away number</p>
           <p class="ww-sublabel">Below what annual raise do your people start looking elsewhere? Not what they ask for. The floor at which they actually go.</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Reservation wage" data-ww="reservation">
+          <div class="ww-chips" role="group" aria-label="Reservation wage" data-ww="reservation">
             <button type="button" data-v="lt5">Under 5%</button>
             <button type="button" data-v="5to8">5–8%</button>
             <button type="button" data-v="8to12">8–12%</button>
@@ -107,7 +107,7 @@ permalink: /wage-watch/
         <div class="ww-q ww-q--key">
           <p class="ww-label">Is that threshold higher than it was a year ago?</p>
           <p class="ww-sublabel">A rising floor is the start of the chain — expectations first, then prices.</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Threshold direction" data-ww="threshold">
+          <div class="ww-chips" role="group" aria-label="Threshold direction" data-ww="threshold">
             <button type="button" data-v="lower">Lower</button>
             <button type="button" data-v="same">About the same</button>
             <button type="button" data-v="higher">Higher</button>
@@ -118,7 +118,7 @@ permalink: /wage-watch/
         <div class="ww-q">
           <p class="ww-label">Last hike vs productivity</p>
           <p class="ww-sublabel">Did output per person rise enough to pay for it? A raise earned by productivity is not inflation — the same raise without it is.</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Productivity" data-ww="productivity">
+          <div class="ww-chips" role="group" aria-label="Productivity" data-ww="productivity">
             <button type="button" data-v="ahead">Productivity ran ahead of pay</button>
             <button type="button" data-v="matched">Roughly matched</button>
             <button type="button" data-v="behind">Pay ran ahead of productivity</button>
@@ -128,7 +128,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">Where a hike was skipped or thin, did attrition follow?</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Attrition" data-ww="attrition">
+          <div class="ww-chips" role="group" aria-label="Attrition" data-ww="attrition">
             <button type="button" data-v="none">No</button>
             <button type="button" data-v="some">Some</button>
             <button type="button" data-v="clear">Clearly, yes</button>
@@ -138,7 +138,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">Vendors / contractors quoting higher than last year?</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Vendor quotes" data-ww="vendors">
+          <div class="ww-chips" role="group" aria-label="Vendor quotes" data-ww="vendors">
             <button type="button" data-v="no">No</button>
             <button type="button" data-v="some">Some</button>
             <button type="button" data-v="broadly">Broadly, yes</button>
@@ -147,7 +147,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">Everyday prices you personally pay — groceries, rent, eating out, help at home</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Price feel" data-ww="prices">
+          <div class="ww-chips" role="group" aria-label="Price feel" data-ww="prices">
             <button type="button" data-v="flat">Flat</button>
             <button type="button" data-v="mild">Creeping up</button>
             <button type="button" data-v="fast">Rising fast</button>
@@ -157,7 +157,7 @@ permalink: /wage-watch/
         <div class="ww-q">
           <p class="ww-label">The line item that bites hardest right now</p>
           <p class="ww-sublabel">The walk-away number is priced against a basket — and the basket is not the CPI's. Which item is doing the pushing?</p>
-          <div class="ww-chips" role="radiogroup" aria-label="Basket item" data-ww="basket">
+          <div class="ww-chips" role="group" aria-label="Basket item" data-ww="basket">
             <button type="button" data-v="rent">Rent / housing</button>
             <button type="button" data-v="school">School fees</button>
             <button type="button" data-v="food">Food / groceries</button>
@@ -170,7 +170,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">You are <span class="ww-opt">(optional — there is early evidence that women read inflation differently; we want to test it, not assume it)</span></p>
-          <div class="ww-chips" role="radiogroup" aria-label="Gender" data-ww="gender">
+          <div class="ww-chips" role="group" aria-label="Gender" data-ww="gender">
             <button type="button" data-v="f">Woman</button>
             <button type="button" data-v="m">Man</button>
             <button type="button" data-v="x">Other / skip</button>
@@ -179,7 +179,7 @@ permalink: /wage-watch/
 
         <div class="ww-q">
           <p class="ww-label">One concrete observation, if you have it <span class="ww-opt">(optional — a number beats an adjective: "site PM on ₹25–30k walked over a 6% offer")</span></p>
-          <textarea class="ww-text" data-ww="note" rows="3" maxlength="500" placeholder="What did you see, where, since when?"></textarea>
+          <textarea class="ww-text" data-ww="note" aria-label="One concrete observation, optional" rows="3" maxlength="500" placeholder="What did you see, where, since when?"></textarea>
         </div>
 
         <p class="ww-anon">Nothing identifying is stored — not your name, email, sign-in or account id. One report per month per browser is the honour system.</p>
@@ -206,7 +206,6 @@ permalink: /wage-watch/
 
     <div class="ww-why">
       <p><strong>Why this exists.</strong> If the past year's money growth meets idle capacity it becomes output; if it meets a rising wage floor it becomes inflation, durably, because expectations move and then prices follow. We want to understand whether your reservation wage has gone up without any increase in productivity. If we can identify it before it starts, we will be doing great service to the policymakers, our companies, and our clients. And if we can create a group and launch something, this will be tracked by markets — imagine if it starts influencing bond prices tomorrow. <a href="{{ '/2026/08/the-quiet-print-crisis-money-without-a-crisis/' | relative_url }}">The full session notes</a> carry the argument; this page is the instrument.</p>
-      <p class="ww-count" data-ww-count></p>
     </div>
   </div>
 </section>

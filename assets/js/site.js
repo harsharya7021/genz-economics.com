@@ -1,5 +1,5 @@
 /* Gen Z Economics — site interactions
-   theme toggle · reading progress · auto TOC · search/filter · waveform player
+   theme toggle · reading progress · auto TOC · search/filter
    Vanilla, dependency-free, defensive (every block feature-detects its nodes). */
 (function () {
   "use strict";
@@ -90,6 +90,7 @@
       }
       links.forEach(function (a) {
         a.addEventListener("click", function (e) {
+          if (window.GZE_lenis) return; /* the glide below handles it */
           var t = doc.getElementById(a.getAttribute("href").slice(1));
           if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", a.getAttribute("href")); }
         });
@@ -129,76 +130,6 @@
       });
     }
   }
-
-  /* ── 5. Lecture player: transcript + waveform scrubber ───── */
-  var hms = function (s) {
-    s = Math.max(0, Math.round(s));
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    var mm = (h && m < 10) ? "0" + m : "" + m;
-    return (h ? h + ":" : "") + mm + ":" + (sec < 10 ? "0" + sec : sec);
-  };
-  var toSec = function (t) {
-    var p = (t || "").split(":").map(Number); if (p.some(isNaN) || !p.length) return 3600;
-    return p.reduce(function (a, n) { return a * 60 + n; }, 0);
-  };
-
-  Array.prototype.forEach.call(doc.querySelectorAll(".transcript-toggle"), function (btn) {
-    var panel = btn.closest(".lecture").querySelector("[data-transcript]");
-    btn.addEventListener("click", function () {
-      var open = panel.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-  });
-
-  Array.prototype.forEach.call(doc.querySelectorAll("[data-lecture-player]"), function (pl) {
-    var lecture = pl.closest(".lecture");
-    if (lecture && lecture.classList.contains("lecture-pending")) return; /* playback stays locked */
-    var bars = Array.prototype.slice.call(pl.querySelectorAll(".waveform .bar"));
-    var wave = pl.querySelector(".waveform");
-    var cur = pl.querySelector("[data-time-cur]");
-    var durEl = pl.querySelector("[data-time-dur]");
-    var playBtn = pl.querySelector(".lec-btn.primary");
-    var dur = toSec(durEl && durEl.textContent);
-    var pos = 0.22, playing = false, timer = null;
-    var paint = function () {
-      var k = Math.round(pos * bars.length);
-      bars.forEach(function (b, i) { b.classList.toggle("on", i < k); b.classList.remove("cursor"); });
-      if (bars[k]) bars[k].classList.add("cursor");
-      if (cur) cur.textContent = hms(pos * dur);
-      if (wave) wave.setAttribute("aria-valuenow", Math.round(pos * 100));
-    };
-    var seek = function (x) { var rect = wave.getBoundingClientRect(); pos = Math.min(Math.max((x - rect.left) / rect.width, 0), 1); paint(); };
-    if (wave) wave.addEventListener("click", function (e) { seek(e.clientX); });
-    bars.forEach(function (b, i) { b.addEventListener("click", function (e) { e.stopPropagation(); pos = i / bars.length; paint(); }); });
-    var stop = function () { playing = false; if (timer) clearInterval(timer); timer = null; if (playBtn) playBtn.setAttribute("aria-label", "Play"); };
-    if (playBtn) playBtn.addEventListener("click", function () {
-      playing = !playing;
-      playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
-      var ico = playBtn.querySelector("svg");
-      if (ico) ico.innerHTML = playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
-      if (playing) { timer = setInterval(function () { pos += 1 / (dur / 1); pos += 0.0015; if (pos >= 1) { pos = 1; paint(); stop(); var ic = playBtn.querySelector("svg"); if (ic) ic.innerHTML = '<path d="M8 5v14l11-7z"/>'; return; } paint(); }, 60); }
-      else stop();
-    });
-    paint();
-  });
-})();
-
-/* Macro Watch — relative countdowns from data-date */
-(function () {
-  var els = document.querySelectorAll(".when[data-date]");
-  if (!els.length) return;
-  var today = new Date(); today.setHours(0, 0, 0, 0);
-  Array.prototype.forEach.call(els, function (el) {
-    var d = new Date(el.getAttribute("data-date") + "T00:00:00");
-    if (isNaN(d)) return;
-    var days = Math.round((d - today) / 86400000);
-    el.classList.remove("soon", "past");
-    if (days < 0) { el.textContent = "passed"; el.classList.add("past"); }
-    else if (days === 0) { el.textContent = "today"; el.classList.add("soon"); }
-    else if (days === 1) { el.textContent = "tomorrow"; el.classList.add("soon"); }
-    else if (days <= 14) { el.textContent = "in " + days + " days"; el.classList.add("soon"); }
-    else { el.textContent = "in " + days + " days"; }
-  });
 })();
 
 /* Read-aloud (TTS) via the browser Web Speech API — any [data-tts] cluster.
@@ -260,16 +191,15 @@
   window.addEventListener("beforeunload", function () { try { synth.cancel(); } catch (e) {} });
 })();
 
-/* Daily "question to ponder" — deterministic pick by date from #ponder-data JSON */
+/* Sliders in the interactive models: the text beside each one becomes its real
+   label, so screen readers announce it and tapping the words reaches the slider */
 (function () {
-  var holder = document.getElementById("ponderToday");
-  var data = document.getElementById("ponder-data");
-  if (!holder || !data) return;
-  var list; try { list = JSON.parse(data.textContent); } catch (e) { return; }
-  if (!list || !list.length) return;
-  var now = new Date();
-  var doy = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000);
-  holder.textContent = list[doy % list.length];
+  Array.prototype.forEach.call(document.querySelectorAll(".w-row"), function (row, i) {
+    var label = row.querySelector("label:not([for])"), field = row.querySelector("input, select");
+    if (!label || !field || label.contains(field)) return;
+    if (!field.id) field.id = "w-field-" + i;
+    label.htmlFor = field.id;
+  });
 })();
 
 /* Market sparklines — draw an SVG area+line into svg.spark[data-spark] */
@@ -288,7 +218,7 @@
   });
 })();
 
-/* Weekly rotation index — weeks flip on SUNDAY 00:00 UTC (5:30am IST), so a
+/* Weekly rotation index — weeks flip at Sunday midnight, reader's own time, so a
    fresh question lands the morning of his Sunday session. Epoch day 0 was a
    Thursday; +4 shifts the week boundary to Sunday. */
 function gzeWeekIndex() {
@@ -296,19 +226,6 @@ function gzeWeekIndex() {
   var days = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
   return Math.floor((days + 4) / 7);
 }
-
-/* Weekly UPSC discussion question — deterministic by week from #upsc-daily-data */
-(function () {
-  var holder = document.getElementById("upscToday");
-  var data = document.getElementById("upsc-daily-data");
-  if (!holder || !data) return;
-  var list; try { list = JSON.parse(data.textContent); } catch (e) { return; }
-  if (!list || !list.length) return;
-  var item = list[gzeWeekIndex() % list.length];
-  holder.textContent = item.q;
-  var meta = document.getElementById("upscTodayMeta");
-  if (meta) meta.textContent = [item.paper || "UPSC", item.year, item.topic].filter(Boolean).join(" · ");
-})();
 
 /* Weekly discussion — this week's question + last week's revealed answer.
    One question per week (rotates Sunday); thread id keys by week so the
@@ -362,104 +279,49 @@ function gzeWeekIndex() {
   var item = list[((doy % list.length) + list.length) % list.length];
   title.textContent = item.title;
   var t = document.getElementById("mhText"); if (t) t.textContent = item.text;
-  var s = document.getElementById("mhSource"); if (s) s.textContent = (item.tag ? item.tag + " · " : "") + (item.source || "");
 })();
 
-/* (The old per-column drift for the signal grid lived here — that grid is
-   now the GSAP card belt on the homepage; see assets/js/home-stack.js.) */
-
-/* Google sign-in — generic wiring for any [data-gate-signin] element
-   (currently just the landing CTA band; essay.js wires its own gate
-   separately, under its own named Firebase app instance, so the two never
-   collide). Progressive enhancement: if this fails to load for any reason,
-   [data-gate-signin] links keep their plain href (e.g. #latest) as a
-   fallback — we only preventDefault once the click handler is actually
-   attached. */
+/* Sign-in: the header account menu and every [data-gate-signin] button.
+   assets/js/auth.js does the actual work; this only paints the result. */
 (function () {
-  var els = document.querySelectorAll("[data-gate-signin]");
-  if ((!els.length && !document.getElementById("gzeAcct")) || !window.GZE_onFirebaseReady) return;
-  window.GZE_onFirebaseReady(function () {
-  var base = "https://www.gstatic.com/firebasejs/10.12.2/";
-  Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js")]).then(function (m) {
-    var app = m[0].initializeApp(window.GZE_FIREBASE, "site");
-    var auth = m[1].getAuth(app);
-    /* mobile path: completes a signInWithRedirect round-trip, and pre-warms
-       the popup machinery so iOS Safari's first tap can still open a popup
-       within its user-activation window */
-    m[1].getRedirectResult(auth).catch(function (err) { console.error("[gze] redirect result:", err && err.code); });
-    m[1].onAuthStateChanged(auth, function (user) {
-      if (user && window.GZE_emailAllowed && !window.GZE_emailAllowed(user.email)) { m[1].signOut(auth); return; }
-      document.body.classList.toggle("site-signed-in", !!user);
-      document.documentElement.classList.remove("gze-auth-pending");
-      /* header account chip — always visible; the menu flips between
-         "Sign in" (signed out, neutral placeholder avatar) and "Sign out" */
-      var acct = document.getElementById("gzeAcct");
-      if (acct) {
-        var av = document.getElementById("gzeAcctAv"), nm = document.getElementById("gzeAcctName"),
-            full = document.getElementById("gzeAcctFull"), outBtn = document.getElementById("gzeAcctOut");
-        if (av && !av.dataset.placeholder) av.dataset.placeholder = av.src; /* remember the neutral face */
-        if (user) {
-          if (av) { av.src = user.photoURL || av.dataset.placeholder; av.hidden = false; }
-          if (nm) nm.textContent = (user.displayName || user.email || "You").split(" ")[0];
-          if (full) full.textContent = user.displayName || user.email || "You";
-          if (outBtn) outBtn.textContent = "Sign out";
-        } else {
-          if (av) { av.src = av.dataset.placeholder; av.hidden = false; }
-          if (nm) nm.textContent = "";
-          if (full) full.textContent = "Not signed in";
-          if (outBtn) outBtn.textContent = "Sign in";
-        }
-        acct.hidden = false;
-      }
-      /* make the signed-in state VISIBLE: every sign-in button flips to a
-         confirmation and stops opening the popup (click follows its href) */
-      els.forEach(function (el) {
-        if (!el.dataset.signinLabel) el.dataset.signinLabel = el.textContent;
-        el.textContent = user ? "Marked present \u2713 \u2014 explore the full suite" : el.dataset.signinLabel;
-        el.classList.toggle("is-signed-in", !!user);
-      });
-    });
-    /* one sign-in flow, shared by the gate buttons and the account menu */
-    function doSignIn() {
-      var provider = new m[1].GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      runSignIn(provider);
+  var gates = document.querySelectorAll("[data-gate-signin]");
+  var acct = document.getElementById("gzeAcct");
+  if ((!gates.length && !acct) || !window.GZE_auth) return;
+  var auth = window.GZE_auth, signedIn = false;
+  var btn = document.getElementById("gzeAcctBtn"), av = document.getElementById("gzeAcctAv"),
+      nm = document.getElementById("gzeAcctName"), full = document.getElementById("gzeAcctFull"),
+      outBtn = document.getElementById("gzeAcctOut"), blankFace = av ? av.src : "";
+
+  auth.onChange(function (user) {
+    signedIn = !!user;
+    document.body.classList.toggle("site-signed-in", signedIn);
+    document.documentElement.classList.remove("gze-auth-pending");
+    if (acct) {
+      var name = user ? (user.displayName || user.email || "You") : "";
+      if (av) av.src = (user && user.photoURL) || blankFace;
+      if (nm) nm.textContent = name.split(" ")[0];
+      if (full) full.textContent = name || "Not signed in";
+      if (outBtn) outBtn.textContent = user ? "Sign out" : "Sign in";
+      if (btn) btn.setAttribute("aria-label", user ? "Account: " + name : "Account: not signed in");
+      acct.hidden = false;
     }
-    var outBtn = document.getElementById("gzeAcctOut");
-    if (outBtn) outBtn.addEventListener("click", function () {
-      if (auth.currentUser) m[1].signOut(auth);
-      else doSignIn();
+    /* signed in: every sign-in button becomes a confirmation, and links act as links */
+    gates.forEach(function (el) {
+      if (!el.dataset.signinLabel) el.dataset.signinLabel = el.textContent;
+      el.textContent = user ? "Marked present \u2713 \u2014 explore the full suite" : el.dataset.signinLabel;
+      el.classList.toggle("is-signed-in", signedIn);
     });
-    els.forEach(function (el) {
-      el.addEventListener("click", function (e) {
-        if (auth.currentUser) return; /* already in \u2014 let the link act as a link */
-        e.preventDefault();
-        doSignIn();
-      });
+  });
+
+  function start() { auth.signIn().then(function (r) { if (!r.ok) auth.notice(r.message); }); }
+  if (outBtn) outBtn.addEventListener("click", function () { if (signedIn) auth.signOut(); else start(); });
+  gates.forEach(function (el) {
+    el.addEventListener("click", function (e) {
+      if (signedIn) return;
+      e.preventDefault();
+      start();
     });
-    function runSignIn(provider) {
-        m[1].signInWithPopup(auth, provider).then(function (res) {
-          var email = res.user && res.user.email;
-          if (window.GZE_emailAllowed && !window.GZE_emailAllowed(email)) {
-            m[1].signOut(auth);
-            alert("This room is ISB-only — please sign in with your @isb.edu email.");
-          }
-        }).catch(function (err) {
-          var code = err && err.code || "";
-          console.error("[gze] sign-in failed:", code, err);
-          if (code === "auth/unauthorized-domain") alert("Sign-in isn't enabled for this domain yet. In Firebase → Authentication → Settings → Authorized domains, add genz-economics.com.");
-          else if (code === "auth/operation-not-allowed") alert("Google sign-in isn't switched on yet. In Firebase → Authentication → Sign-in method, enable Google.");
-          else if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-            /* phones (esp. iOS Safari) often refuse the popup — use the
-               full-page redirect flow instead; getRedirectResult above
-               completes it when we land back */
-            m[1].signInWithRedirect(auth, provider).catch(function (e2) { console.error("[gze] redirect sign-in failed:", e2 && e2.code); alert("Sign-in failed (" + (e2 && e2.code) + ")."); });
-          }
-          else if (code) alert("Sign-in failed (" + code + ").");
-        });
-    }
-  }).catch(function (err) { console.error("[gze] auth module failed to load:", err); });
-  }); /* end GZE_onFirebaseReady */
+  });
 })();
 
 /* ── Nav + account dropdowns — click to toggle, click-outside / Esc to close.
@@ -500,6 +362,8 @@ function gzeWeekIndex() {
   function setOpen(open) {
     header.classList.toggle("nav-open", open);
     document.body.classList.toggle("nav-locked", open);
+    /* the page behind the drawer stays out of the Tab order while it is open */
+    Array.prototype.forEach.call(document.querySelectorAll(".site-main, .site-footer"), function (el) { el.inert = open; });
     burger.setAttribute("aria-expanded", open ? "true" : "false");
     burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     if (open && window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -540,8 +404,9 @@ setTimeout(function () { document.documentElement.classList.remove("gze-auth-pen
   /* in-page anchors ride the glide; hash still lands in the URL bar */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (!a || a.getAttribute("href").length < 2) return;
-    var el = document.querySelector(a.getAttribute("href"));
+    /* the skip link has to move the focus too, which only the browser does */
+    if (!a || a.getAttribute("href").length < 2 || a.classList.contains("skip-link")) return;
+    var el = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1)));
     if (!el) return;
     e.preventDefault();
     history.pushState(null, "", a.getAttribute("href"));
