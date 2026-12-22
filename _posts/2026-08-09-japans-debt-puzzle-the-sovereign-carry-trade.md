@@ -89,7 +89,7 @@ The whale was the sovereign. And a whale cannot leave the pond quietly — which
 
 ## The part that should have been impossible
 
-Now bring in what [corporate finance]({% post_url 2025-07-08-fifty-takeaways-corporate-finance %}) taught you. In a Modigliani–Miller world you **cannot create value by taking more risk**: investors see the risky assets, raise your discount rate exactly enough to offset the extra expected cash flow, and the trade is stillborn. Lenders should have looked at Japan's balance sheet, seen the equities, and priced the debt like the levered equity fund it was. If you scored full marks in that course, your instinct is that Model №1 cannot exist. Test the instinct — same machine, two universes:
+Now bring in what [corporate finance](/corporate-finance/) taught you. In a Modigliani–Miller world you **cannot create value by taking more risk**: investors see the risky assets, raise your discount rate exactly enough to offset the extra expected cash flow, and the trade is stillborn. Lenders should have looked at Japan's balance sheet, seen the equities, and priced the debt like the levered equity fund it was. If you scored full marks in that course, your instinct is that Model №1 cannot exist. Test the instinct — same machine, two universes:
 
 <div class="widget" id="s18-mm">
   <p class="w-head">Model №3 — run Abenomics 2012→2024, in two universes</p>

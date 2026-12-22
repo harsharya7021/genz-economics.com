@@ -6,21 +6,21 @@ study: true
 ---
 
 <section class="hero" style="padding-bottom:.5rem"><div class="container">
-  <p class="eyebrow">Study · flashcards · daily question</p>
+  <p class="eyebrow">Study · flashcards · weekly question</p>
   <h1 class="display">Make it <em>stick.</em></h1>
-  <p class="macro-intro">A question to sit with each day, and flashcards that resurface a concept right before you'd forget it — because you forget. Quizzes and cohort scoreboards come next, once the backend's in. Fair warning: nothing is as much fun as torturing students.</p>
+  <p class="macro-intro">A question to sit with each week, and flashcards that resurface a concept right before you'd forget it — because you forget. Quizzes and cohort scoreboards come next, once the backend's in. Fair warning: nothing is as much fun as torturing students.</p>
 </div></section>
 
 <section class="study-wrap"><div class="container">
 
   <div class="ponder-card">
-    <p class="eyebrow">Today's question · discuss it</p>
+    <p class="eyebrow">This week's question · discuss it</p>
     <p class="upsc-meta" id="upscTodayMeta"></p>
-    <p class="q" id="upscToday">Loading today's question…</p>
-    <p class="sub">Comment in the <a href="{{ '/discussions/' | relative_url }}" style="color:var(--gold)">daily archive</a> · quiz in the <a href="{{ '/question-bank/' | relative_url }}" style="color:var(--gold)">question bank</a></p>
+    <p class="q" id="upscToday">Loading this week's question…</p>
+    <p class="sub">Comment in the <a href="{{ '/discussions/' | relative_url }}" style="color:var(--gold)">weekly discussion</a> · quiz in the <a href="{{ '/question-bank/' | relative_url }}" style="color:var(--gold)">question bank</a></p>
   </div>
   <details class="daily-reveal">
-    <summary>Reveal yesterday's answer</summary>
+    <summary>Reveal last week's answer</summary>
     <p class="rv-q" id="dailyPrevQ"></p>
     <p class="rv-a" id="dailyPrevA"></p>
   </details>
@@ -32,7 +32,7 @@ study: true
 
   <div id="fcStage" class="fc-card">
     <p class="fc-q" id="fcQ"></p>
-    <p class="fc-a" id="fcA"></p>
+    <p class="fc-a" id="fcA" aria-live="polite"></p>
     <div class="fc-actions">
       <button type="button" class="fc-show" id="fcShow">Show answer <span class="k">space</span></button>
       <div class="fc-grades" id="fcGrades">
