@@ -1,73 +1,51 @@
-# Morning market refresh for the Bloomburger Terminal.
-# Fetches live metrics (FRED + Yahoo), commits the updated _data files, and
-# rebuilds/deploys the site so the page shows fresh numbers. Shares the "pages"
-# concurrency group with pages.yml so the two never deploy at once.
+# Morning market refresh for the Bloomburger Terminal: fetches the latest finished
+# sessions (FRED + Yahoo), commits _data/macro.json, and starts pages.yml, the one
+# workflow that publishes.
 #
-# SETUP: add a repo secret FRED_API_KEY (Settings → Secrets and variables →
-# Actions → New repository secret). Get a free key at
-# https://fredaccount.stlouisfed.org/apikeys — see the market-tracker notes.
+# FRED_API_KEY (repo secret) is optional; without it everything comes from Yahoo.
+#   gh secret set FRED_API_KEY -R harsharya7021/genz-economics.com
+#   free key: https://fredaccount.stlouisfed.org/apikeys
 name: Market data (morning refresh)
 
 on:
-  # LIVE since 2026-07-08: Pages source is "GitHub Actions" and a manual
-  # dispatch ran green end-to-end on the Yahoo fallback (fetch → commit →
-  # deploy). FRED_API_KEY is still worth adding for FRED-quality USD/INR,
-  # Brent and US10Y — one command from any terminal:
-  #   gh secret set FRED_API_KEY -R harsharya7021/genz-economics.com
-  # (free key: https://fredaccount.stlouisfed.org/apikeys)
   schedule:
-    - cron: "30 3 * * 1-5"   # 03:30 UTC ≈ 09:00 IST, Mon–Fri
+    # 06:47 IST, Tuesday to Saturday: New York has closed and Mumbai hasn't opened.
+    # GitHub often starts these hours late. That's harmless now: the script leaves
+    # out any session that is still running.
+    - cron: "17 1 * * 2-6"
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
-  group: "pages"
+  group: market-data
   cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
+    permissions:
+      contents: write   # commit the figures
+      actions: write    # start pages.yml
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install deps
-        run: pip install pyyaml
-
-      - name: Fetch + write market data
+      - name: Fetch the figures
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: python scripts/fetch_market_data.py
+        run: python3 scripts/fetch_market_data.py
 
-      - name: Commit refreshed data (if changed)
+      - name: Commit and publish, if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          git add _data/macro.json
+          if git diff --staged --quiet; then echo "Nothing new since the last run."; exit 0; fi
           git config user.name "gze-market-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add _data/markets.yml _data/macro.json
-          git diff --staged --quiet || git commit -m "data: morning market refresh"
-          git push
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./
-          destination: ./_site
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          git commit -m "data: morning market refresh"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # a push made by a workflow doesn't start other workflows, so ask for it
+          gh workflow run pages.yml --ref main
