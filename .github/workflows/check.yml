@@ -1,0 +1,48 @@
+# Checks a branch before it is merged. It builds the site with GitHub's own Jekyll,
+# the exact version that publishes it, and tries the result: links, drafts, feed,
+# calendar, and what a reader can do in a real Chrome. Publishes nothing.
+# A green tick means the branch is safe to merge.
+name: Check
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build with GitHub's Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Links, drafts, feed, sitemap, calendar
+        run: python3 -I tests/site_check.py _site
+
+      - name: Market data
+        run: python3 -m unittest discover -s tests
+
+      # Firebase and the Workers are stand-ins here: nothing live is touched.
+      - name: What a reader can do, in Chrome
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
+          node --test --test-timeout=120000 tests/browser.test.mjs
+        env:
+          SITE_DIR: _site
+          PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright-core/index.mjs
