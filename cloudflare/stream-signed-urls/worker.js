@@ -15,9 +15,10 @@
    this is live; a leaked token expires (default 4 hours) and was tied to
    one specific video anyway.
 
-   Deploy: see README.md in this folder — Cloudflare dashboard Quick Edit,
-   no CLI needed. Needs two things set as Worker secrets (never in this
-   file, never in git): STREAM_SIGNING_KEY_ID and STREAM_SIGNING_KEY_PEM.
+   Deploy: `npx wrangler deploy` from this folder, or deploy-workers.command.
+   Needs two things set as Worker secrets (never in this file, never in
+   git): STREAM_SIGNING_KEY_ID and STREAM_SIGNING_KEY_PEM. Who counts as an
+   allowed viewer is decided in ../shared/viewer.js.
 
    Honesty check, stated plainly (also in HANDOFF.md): this stops the
    video from being *fetchable* by anyone but a signed-in, allowed viewer.
@@ -28,57 +29,9 @@
    itself un-fetchable without signing in. Two different problems, two
    different fixes. */
 
-const FIREBASE_API_KEY = "AIzaSyDiFmGRjx5HGCqSPA4w4G-_Zn37qaSl724"; // public web key, safe (see firebase-config.js)
-const ALLOWED_DOMAINS = ["isb.edu"];
-const ALLOWED_EMAILS = ["harsharya7021@gmail.com"];
-const ALLOWED_ORIGINS = new Set([
-  "https://genz-economics.com",
-  "https://genz-economics-com.onrender.com",
-  "http://localhost:4000",
-]);
+import { viewer, responder, withinLimit } from "../shared/viewer.js";
+
 const TOKEN_TTL_SECONDS = 4 * 60 * 60; // 4 hours — long enough for one sitting, short enough to matter
-
-function emailAllowed(email) {
-  email = (email || "").toLowerCase();
-  if (ALLOWED_EMAILS.includes(email)) return true;
-  const at = email.lastIndexOf("@");
-  if (at === -1) return false;
-  const domain = email.slice(at + 1);
-  /* subdomains pass too — pgp.isb.edu, fpm.isb.edu etc., same as the site */
-  return ALLOWED_DOMAINS.some((d) => domain === d || domain.endsWith("." + d));
-}
-
-function corsHeaders(origin) {
-  const h = { "Vary": "Origin" };
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    h["Access-Control-Allow-Origin"] = origin;
-    h["Access-Control-Allow-Methods"] = "POST, OPTIONS";
-    h["Access-Control-Allow-Headers"] = "Content-Type";
-    h["Access-Control-Max-Age"] = "86400";
-  }
-  return h;
-}
-
-/* Verify the visitor's Firebase ID token by asking Google directly rather
-   than re-implementing JWT/X.509 parsing in a Worker. This is not "less
-   secure" — Google's own endpoint IS the source of truth for whether a
-   token it issued is still valid, and the request is scoped to our own
-   project via our own apiKey, so a valid response can only mean "signed
-   in to gen z economics," not some unrelated Firebase project. */
-async function verifyIdToken(idToken) {
-  const r = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`,
-    /* The web apiKey is HTTP-referrer-restricted (correct for the site) —
-       Google blocks refererless server calls. Workers, unlike browsers, may
-       set Referer on subrequests, so we present the site's own referer. */
-    { method: "POST", headers: { "content-type": "application/json", "Referer": "https://genz-economics.com/" }, body: JSON.stringify({ idToken }) }
-  );
-  if (!r.ok) { console.log("verify !ok", r.status, (await r.text()).slice(0, 300)); return null; }
-  const j = await r.json();
-  const user = j.users && j.users[0];
-  if (!user) console.log("verify ok but no user", JSON.stringify(j).slice(0, 200));
-  return user ? { email: user.email || "" } : null;
-}
 
 const b64url = (buf) =>
   btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -142,39 +95,36 @@ async function signStreamToken(uid, keyId, pem) {
   return `${signingInput}.${b64url(sig)}`;
 }
 
+async function handle(request, env, reply) {
+  let body;
+  try { body = await request.json(); } catch { return reply({ error: "bad json" }, 400); }
+  const { idToken, uid } = body || {};
+  if (!idToken || !uid) return reply({ error: "idToken and uid required" }, 400);
+  if (!/^[a-f0-9]{32}$/i.test(uid)) return reply({ error: "bad uid" }, 400);
+
+  const who = await viewer(idToken);
+  if (who.status === 401) return reply({ error: "sign in first" }, 401);
+  if (who.status === 403) return reply({ error: "isb-only" }, 403);
+  if (!(await withinLimit(env.LIMIT, who.uid))) return reply({ error: "too many requests" }, 429);
+
+  if (!env.STREAM_SIGNING_KEY_ID || !env.STREAM_SIGNING_KEY_PEM) {
+    console.error("STREAM_SIGNING_KEY_ID / STREAM_SIGNING_KEY_PEM are not set");
+    return reply({ error: "not configured" }, 503);
+  }
+  const token = await signStreamToken(uid, env.STREAM_SIGNING_KEY_ID, env.STREAM_SIGNING_KEY_PEM);
+  return reply({ token, expiresIn: TOKEN_TTL_SECONDS });
+}
+
 export default {
   async fetch(request, env) {
-    const origin = request.headers.get("Origin");
-    const cors = corsHeaders(origin);
-
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST")
-      return new Response(JSON.stringify({ error: "POST only" }), { status: 405, headers: cors });
-
-    let body;
-    try { body = await request.json(); } catch { return new Response(JSON.stringify({ error: "bad json" }), { status: 400, headers: cors }); }
-
-    const { idToken, uid } = body || {};
-    if (!idToken || !uid)
-      return new Response(JSON.stringify({ error: "idToken and uid required" }), { status: 400, headers: cors });
-    if (!/^[a-f0-9]{32}$/i.test(uid))
-      return new Response(JSON.stringify({ error: "bad uid" }), { status: 400, headers: cors });
-
-    const user = await verifyIdToken(idToken);
-    if (!user) return new Response(JSON.stringify({ error: "sign in first" }), { status: 401, headers: { ...cors, "content-type": "application/json" } });
-    if (!emailAllowed(user.email))
-      return new Response(JSON.stringify({ error: "isb-only" }), { status: 403, headers: { ...cors, "content-type": "application/json" } });
-
-    if (!env.STREAM_SIGNING_KEY_ID || !env.STREAM_SIGNING_KEY_PEM)
-      return new Response(JSON.stringify({ error: "worker misconfigured — signing key secrets not set" }), { status: 500, headers: cors });
-
+    const reply = responder(request);
+    if (request.method === "OPTIONS") return reply(null, 204);
+    if (request.method !== "POST") return reply({ error: "POST only" }, 405);
     try {
-      const token = await signStreamToken(uid, env.STREAM_SIGNING_KEY_ID, env.STREAM_SIGNING_KEY_PEM);
-      return new Response(JSON.stringify({ token, expiresIn: TOKEN_TTL_SECONDS }), {
-        headers: { ...cors, "content-type": "application/json" },
-      });
-    } catch (e) {
-      return new Response(JSON.stringify({ error: "token signing failed: " + e.message }), { status: 500, headers: cors });
+      return await handle(request, env, reply);
+    } catch (err) {
+      console.error("stream token:", err);
+      return reply({ error: "temporarily unavailable" }, 500);
     }
   },
 };

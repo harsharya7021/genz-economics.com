@@ -3,7 +3,7 @@ main = "worker.js"
 compatibility_date = "2025-07-01"
 workers_dev = true
 
-# Workers AI — embeddings (bge) + generation (llama). No external LLM key needed.
+# Workers AI — embeddings (bge) and answers (gemma, llama as backup). No outside AI key.
 [ai]
 binding = "AI"
 
@@ -13,10 +13,19 @@ binding = "VECTORIZE"
 index_name = "gze-bil"
 
 # Optional extra allowed emails, comma-separated. ISB addresses + the owner are
-# already hard-allowed in worker.js; use this only to add one-off guests.
+# always allowed (../shared/viewer.js); use this only to add one-off guests.
 [vars]
 ALLOWED = ""
 
+# At most 10 questions a minute from one person: every question is a paid model
+# run. Needs Wrangler 4.36 or later.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "2002"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
 # No secret required. The Firebase sign-in token is verified cryptographically
-# against Google's public JWKs inside worker.js (verify()) — no API key, so the
-# web apiKey's referrer restriction can't block it.
+# against Google's public keys (../shared/viewer.js).

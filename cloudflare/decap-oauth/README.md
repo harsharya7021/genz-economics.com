@@ -19,13 +19,9 @@ GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**
 - Register → **Generate a new client secret** → copy the **Client ID** and **Client Secret**.
 
 ## Step 2 — Deploy this Worker
-From this folder (`cloudflare/decap-oauth/`):
-```
-wrangler deploy
-wrangler secret put GITHUB_CLIENT_ID        # paste the Client ID
-wrangler secret put GITHUB_CLIENT_SECRET     # paste the Client Secret
-```
-`wrangler deploy` prints the Worker URL. Then:
+Double-click `deploy-workers.command` in the repo folder (it tests, shows a dry run and
+asks first), then `finish-decap.command` to store the Client ID and Client Secret.
+The deploy prints the Worker URL. Then:
 - paste its origin into **`admin/config.yml` → `backend.base_url`** and commit;
 - paste **`<that URL>/callback`** into the GitHub OAuth App's callback field from Step 1.
 
@@ -36,6 +32,19 @@ It commits to `main`; the site rebuilds automatically.
 ## Granting / revoking editing rights
 Add an editor: repo → **Settings → Collaborators → Add people**. Remove them to revoke.
 (Your own account already has full access as the owner.)
+
+To cancel every sign-in the editor has ever been given: GitHub → **Settings →
+Applications → Authorized OAuth Apps → Gen Z Economics CMS → Revoke**. The next *Login
+with GitHub* simply asks again.
+
+## What the sign-in can touch
+It asks GitHub for `public_repo`: enough to save here, but it covers all of an editor's
+public repositories, because GitHub's OAuth Apps can't be narrower. If the repo goes
+private, set `GITHUB_SCOPE = "repo"` in `wrangler.toml`. A **GitHub App** installed on
+this one repo would limit it to this repo; worth the switch before adding editors.
+
+The Worker hands a sign-in only to `/admin/` on the addresses in `EDITOR_ORIGINS`
+(`worker.js`). Add an address there if the editor ever moves.
 
 ## Turning on LRC (reading-list) editing later
 `_data/shared-library.yml` is a bare YAML list, which Decap can't edit directly. To

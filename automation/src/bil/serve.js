@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { cfg } from "../config.js";
 import { retrieve, loadIndex } from "./rag.js";
 import { verifyFirebaseIdToken } from "./verify-firebase.js";
+import { emailAllowed } from "../../../cloudflare/shared/viewer.js";
 
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "genz-economics";
 const ALLOWED_ORIGINS = new Set([cfg.siteBase, "http://localhost:4000"]);
@@ -41,8 +42,13 @@ async function authorize(req) {
   const bearer = (req.headers.authorization || "").replace(/^Bearer /, "");
   if (!bearer) return null;
   if (bearer === cfg.bil.token) return { channel: "whatsapp-bot" };
-  try { return await verifyFirebaseIdToken(bearer, FIREBASE_PROJECT_ID); }
-  catch { return null; }
+  try {
+    /* The room's own rule, the one the Workers apply (cloudflare/shared/viewer.js):
+       a Google sign-in, a verified address, ISB or a named guest. */
+    const who = await verifyFirebaseIdToken(bearer, FIREBASE_PROJECT_ID);
+    const viaGoogle = who.firebase && who.firebase.sign_in_provider === "google.com";
+    return who.email_verified === true && viaGoogle && emailAllowed(who.email, process.env.ALLOWED) ? who : null;
+  } catch { return null; }
 }
 
 app.post("/ask", async (req, res) => {
