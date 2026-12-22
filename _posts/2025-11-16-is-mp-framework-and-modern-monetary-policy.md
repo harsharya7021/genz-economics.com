@@ -17,7 +17,7 @@ This is the session where the course becomes a usable machine: the IS curve from
 
 ## **Review of Previous Material**
 
-![](/assets/img/notes/image29.png)
+![A Skip Recap button, as on a streaming service.](/assets/img/notes/image29.png){: width="536" height="422" loading="lazy"}
 
 ## **The Keynesian Short-Run Model**
 
@@ -35,7 +35,7 @@ Key assumptions underlying this model:
 
   - > Output adjusts to clear the goods market
 
-![Title: Keynesian Cross - Description: Previous session: Keynesian Cross model showing consumption and aggregate demand](/assets/img/notes/image8.jpg)
+![Keynesian Cross: Previous session: Keynesian Cross model showing consumption and aggregate demand](/assets/img/notes/image8.jpg){: width="360" height="271" loading="lazy"}
 
 Keynesian Cross from October 19 Session
 
@@ -103,7 +103,7 @@ The opportunity cost of holding money is the forgone interest rate. When interes
 > 
 > • **Shifts with income:** Higher Y → money demand curve shifts RIGHT (more transactions → more cash needed)
 
-![Title: IS-MP Framework Equations and Diagrams - Description: Whiteboard showing key equations and money market supply-demand graph](/assets/img/notes/image11.jpg)
+![IS-MP Framework Equations and Diagrams: Whiteboard showing key equations and money market supply-demand graph](/assets/img/notes/image11.jpg){: width="413" height="263" loading="lazy"}
 
 Key Equations and Liquidity Preference Theory Diagram
 
@@ -135,7 +135,7 @@ The Reserve Bank of India, like most modern central banks, targets a specific re
 
 The system assumes inflation expectations remain stable. If expected inflation rises → money demand increases → RBI must increase supply to offset. But if inflation expectations become unanchored (as in Venezuela), the central bank loses control.
 
-![Title: IS-LM Diagram with Interest Rates - Description: Detailed IS-LM diagram showing multiple interest rate levels and equilibrium](/assets/img/notes/image26.jpg)
+![IS-LM Diagram with Interest Rates: Detailed IS-LM diagram showing multiple interest rate levels and equilibrium](/assets/img/notes/image26.jpg){: width="413" height="263" loading="lazy"}
 
 IS-LM Diagram with Interest Rate Dynamics
 
@@ -331,7 +331,7 @@ To address India's structural constraints:
 > 
 > 5\. Investment: I = I<sub>s</sub> + Ī<sub>g</sub> (private investment + government/autonomous investment)
 
-![](/assets/img/notes/image12.jpg)
+![The Keynesian cross: the aggregate demand line meets the 45-degree line at an equilibrium output of 5.](/assets/img/notes/image12.jpg){: width="360" height="270" loading="lazy"}
 
 Keynesian Cross — Transition to IS Curve
 
@@ -357,7 +357,7 @@ Keynesian Cross — Transition to IS Curve
 > 
 > 6\. The Keynesian view is good in the short-term because assumptions (price rigidity, production/labour efficiency/human capital constraints) are fairly accurate within that time-frame
 
-![](/assets/img/notes/image4.jpg)
+![The money market under liquidity preference: money demand slopes down and meets the money supply set by the RBI at an interest rate of 1.6.](/assets/img/notes/image4.jpg){: width="360" height="270" loading="lazy"}
 
 Money Market — The New Paradigm of Monetary Policy
 

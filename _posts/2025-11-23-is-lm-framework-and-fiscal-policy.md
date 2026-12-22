@@ -57,7 +57,7 @@ Investment I is now a function of both income (Y) and real interest rate (R).
 
 intricate interaction between fiscal and monetary authorities:
 
-![Title: Fiscal Monetary Cross - Description: Fiscal/monetary cross analysis with 4 quadrants](/assets/img/notes/image13.jpg)
+![Fiscal Monetary Cross: Fiscal/monetary cross analysis with 4 quadrants](/assets/img/notes/image13.jpg){: width="375" height="282" loading="lazy"}
 
 Fiscal and monetary policy interaction quadrants
 
@@ -107,7 +107,7 @@ Fiscal and monetary policy interaction quadrants
 
 This is what Keynes discovered in the short run. Fiscal policy is very powerful when the central bank accommodates and inflation expectations remain constant.
 
-![Title: Complete Diagram - Description: Demand/output with IS and LM curves](/assets/img/notes/image5.jpg)
+![Complete Diagram: Demand/output with IS and LM curves](/assets/img/notes/image5.jpg){: width="375" height="282" loading="lazy"}
 
 Complete demand/output diagram with IS and LM curves
 
@@ -145,7 +145,7 @@ India's cognitive capital advantage is eroding with AI outsourcing:
 
   - > The political system remains focused on quarterly growth while ignoring structural issues.
 
-![Title: Comprehensive Diagram - Description: Final comprehensive diagram with annotations](/assets/img/notes/image19.jpg)
+![Comprehensive Diagram: Final comprehensive diagram with annotations](/assets/img/notes/image19.jpg){: width="375" height="282" loading="lazy"}
 
 Figure 4: Comprehensive diagram with complete annotations
 
@@ -183,7 +183,7 @@ Figure 4: Comprehensive diagram with complete annotations
 > 
 > • Investment I = I<sub>s</sub> + Ī<sub>g</sub>: investment has both a sensitive component (to interest rate) and an autonomous component
 
-![Title: Keynesian Cross Diagram - Description: From Keynesian Cross to IS-LM Framework](/assets/img/notes/image28.jpg)
+![Keynesian Cross Diagram: From Keynesian Cross to IS-LM Framework](/assets/img/notes/image28.jpg){: width="360" height="271" loading="lazy"}
 
 Figure 5: From Keynesian Cross to IS-LM Framework (Recreated from handwritten notes)
 

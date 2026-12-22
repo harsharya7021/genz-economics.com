@@ -47,7 +47,7 @@ This session marks the transition from short-term to medium-term framework analy
 
 Indian dentists are younger, better trained, and equipped with superior technology. Yet they earn approximately 1/10th of what US dentists earn. Why? Because their customers are significantly poorer. In non-tradable sectors, compensation is fundamentally limited by local purchasing power, not by worker quality or productivity.
 
-![Title: Tradable vs Non-Tradable Sectors - Description: Lecture diagram](/assets/img/notes/image23.jpg)
+![Tradable vs Non-Tradable Sectors: Lecture diagram](/assets/img/notes/image23.jpg){: width="375" height="226" loading="lazy"}
 
 ## **Real Exchange Rate Appreciation & India's Crisis**
 
@@ -129,7 +129,7 @@ The inflation differential between India and the US has narrowed to near zero. Y
 
 The Reserve Bank of India publishes official data on both nominal and real effective exchange rates. This data provides empirical grounding for understanding India's exchange rate trajectory.
 
-![Title: RBI Bulletin NEER/REER Data Table - Description: RBI official data](/assets/img/notes/image24.jpg)
+![RBI Bulletin NEER/REER Data Table: RBI official data](/assets/img/notes/image24.jpg){: width="413" height="248" loading="lazy"}
 
 ## **RBI Official Metrics**
 
@@ -138,7 +138,7 @@ The Reserve Bank of India publishes official data on both nominal and real effec
 | **NEER**   | 90.75       | ~88-89          |
 | **REER**   | 103.71      | **~97**         |
 
-![Title: RBI Bulletin Continued Analysis - Description: Additional RBI data](/assets/img/notes/image6.jpg)
+![RBI Bulletin Continued Analysis: Additional RBI data](/assets/img/notes/image6.jpg){: width="413" height="248" loading="lazy"}
 
 ## **Interpretation**
 

@@ -117,7 +117,7 @@ The causal chain: Increased Work Supply → Higher Income → Increased Consumpt
 
 ### **Island Economy Setup**
 
-![](/assets/img/notes/image21.png)
+![Slide, The Island Economy Setup: five people, A, B, C, D and supervisor L, produce 10 kg of rice a day. Wages are 2 kg each and L keeps 2 kg as profit, so GDP is 10 kg of rice.](/assets/img/notes/image21.webp){: width="1440" height="960" loading="lazy"}
 
 ### **Island Economy Parameters**
 
@@ -135,7 +135,7 @@ The causal chain: Increased Work Supply → Higher Income → Increased Consumpt
 
 ## **Setup and Effects**
 
-![](/assets/img/notes/image20.png)
+![Slide, Government Expenditure, Setup: the government hires one worker for 2 kg of rice, paid for by taxing the other four 0.5 kg each. Rice output falls to 8 kg; GDP is 8 kg of rice plus 2 kg of government service, still 10 kg.](/assets/img/notes/image20.webp){: width="1440" height="960" loading="lazy"}
 
 The government imposes a 2 kg rice tax and hires 1 worker as a police officer.
 
@@ -159,7 +159,7 @@ Loss: 0.5 kg (economic waste from the policy)
 
 Government is justified only when services increase productivity enough to offset deadweight loss.
 
-![](/assets/img/notes/image10.png)
+![Slide, Numerical Example, Government Spending: if taxation discourages labour, rice output falls to 7.5 kg and GDP to 9.5 kg, lower than before.](/assets/img/notes/image10.webp){: width="1440" height="960" loading="lazy"}
 
 Note what just happened: measured GDP barely moved, but half a kilo of rice simply vanished from the island. That gap between what the accounts say and what people actually eat is the whole point of the scenario — and it's why "government spending creates growth" fails the audit above.
 
@@ -191,7 +191,7 @@ The real interest rate is the expected percentage return on investment. If the p
 
 ### **Economy in the Long Run**
 
-![](/assets/img/notes/image1.png)
+![Slide, Economy in the Long Run: why economies grow, the role of investment and productivity, and looking at government policy from the point of view of long-term growth.](/assets/img/notes/image1.webp){: width="1440" height="960" loading="lazy"}
 
 ## **Key Takeaways and Conclusions**
 

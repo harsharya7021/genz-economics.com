@@ -41,7 +41,7 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
             <div class="tt-space" aria-hidden="true"><span>reserved · upcoming in Business Standard</span></div>
           </div>
           <figure class="tt-clip tt-clip-lead">
-            <img src="{{ '/assets/img/press/tantri-clip-01-gaps-inflation-targeting.jpg' | relative_url }}" alt="Business Standard clipping — Gaps in inflation targeting" loading="lazy">
+            <img src="{{ '/assets/img/press/tantri-clip-01-gaps-inflation-targeting.webp' | relative_url }}" alt="Business Standard clipping — Gaps in inflation targeting" loading="lazy">
             <figcaption>Click any clipping to read it full-size.</figcaption>
           </figure>
           <div class="tt-side">
@@ -53,7 +53,7 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
             <p class="tt-kick" style="margin-top:1rem">The same beat · with Aditya Kuvalekar</p>
             <h3 class="tt-h2" style="font-size:1.02rem">Inflation targeting: reflect, don't celebrate</h3>
             <figure class="tt-clip tt-clip-side">
-              <img src="{{ '/assets/img/press/clip-inflation-reflect.jpg' | relative_url }}" alt="Clipping — Inflation targeting: Reflect, don't celebrate" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-inflation-reflect.webp' | relative_url }}" alt="Clipping — Inflation targeting: Reflect, don't celebrate" loading="lazy">
             </figure>
           </div>
         </div>
@@ -72,26 +72,26 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
             <p class="tt-kick">Fintech · Mint · Apr 2025</p>
             <h3 class="tt-h2">What's missing in loan algorithms</h3>
             <figure class="tt-clip tt-clip-side">
-              <img src="{{ '/assets/img/press/clip-loan-algorithms.jpg' | relative_url }}" alt="Mint clipping — What's missing in loan algorithms" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-loan-algorithms.webp' | relative_url }}" alt="Mint clipping — What's missing in loan algorithms" loading="lazy">
             </figure>
           </div>
           <div class="tt-story">
             <p class="tt-kick">Gold · Apr 2025</p>
             <h3 class="tt-h2">Gold loans: unequal rules could backfire</h3>
             <figure class="tt-clip tt-clip-side">
-              <img src="{{ '/assets/img/press/clip-gold-loans.jpg' | relative_url }}" alt="Clipping — Gold loans: Unequal rules could backfire" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-gold-loans.webp' | relative_url }}" alt="Clipping — Gold loans: Unequal rules could backfire" loading="lazy">
             </figure>
           </div>
           <div class="tt-story">
             <p class="tt-kick">Small firms · Mar 2025</p>
             <h3 class="tt-h2">Prepayment penalties: a boon for small firms?</h3>
             <figure class="tt-clip">
-              <img src="{{ '/assets/img/press/clip-prepayment-penalties.jpg' | relative_url }}" alt="Clipping — Prepayment penalties: A boon for small firms?" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-prepayment-penalties.webp' | relative_url }}" alt="Clipping — Prepayment penalties: A boon for small firms?" loading="lazy">
             </figure>
             <p class="tt-kick" style="margin-top:1rem">Project finance · BS online · Jul 2025</p>
             <h3 class="tt-h2" style="font-size:1.02rem">RBI's project-finance rules may sow the seeds of a future crisis</h3>
             <figure class="tt-clip tt-clip-side">
-              <img src="{{ '/assets/img/press/clip-unknown-jul25.jpg' | relative_url }}" alt="Business Standard online — RBI's change in project finance rules may sow the seeds of a future crisis" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-unknown-jul25.webp' | relative_url }}" alt="Business Standard online — RBI's change in project finance rules may sow the seeds of a future crisis" loading="lazy">
             </figure>
           </div>
         </div>
@@ -110,14 +110,14 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
             <p class="tt-kick">Defence · with Aditya Kuvalekar · May 2025</p>
             <h3 class="tt-h2">It's not guns vs growth</h3>
             <figure class="tt-clip">
-              <img src="{{ '/assets/img/press/clip-defence-tech.jpg' | relative_url }}" alt="Clipping — Spending on desi defence tech can boost economy" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-defence-tech.webp' | relative_url }}" alt="Clipping — Spending on desi defence tech can boost economy" loading="lazy">
             </figure>
           </div>
           <div class="tt-story">
             <p class="tt-kick">Industrial · with Aditya Kuvalekar · Oct 2025</p>
             <h3 class="tt-h2">Trump card: why India must woo AI superstars</h3>
             <figure class="tt-clip tt-clip-side">
-              <img src="{{ '/assets/img/press/clip-trump-card-ai.jpg' | relative_url }}" alt="Clipping — Why India must woo AI superstars like Meta does" loading="lazy">
+              <img src="{{ '/assets/img/press/clip-trump-card-ai.webp' | relative_url }}" alt="Clipping — Why India must woo AI superstars like Meta does" loading="lazy">
             </figure>
           </div>
         </div>
@@ -387,7 +387,7 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
 </section>
 
 <!-- clipping lightbox -->
-<div class="tt-lightbox" id="ttLightbox" hidden><img alt="Clipping, enlarged"><button class="tt-lb-x" aria-label="Close">×</button></div>
+<div class="tt-lightbox" id="ttLightbox" role="dialog" aria-modal="true" aria-label="Clipping, enlarged" hidden><img alt=""><button type="button" class="tt-lb-x" aria-label="Close">×</button></div>
 
 <script>
 (function () {
@@ -418,6 +418,7 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
       var num = i + 1;
       p.classList.toggle("is-current", num === cur);
       p.classList.toggle("is-flipped", num < cur);
+      p.inert = num !== cur; /* the page underneath stays out of the Tab order */
       p.style.zIndex = num < cur ? num : (n - i + 10);
     });
     tabs.forEach(function (t) { t.classList.toggle("is-on", +t.getAttribute("data-goto") === cur); });
@@ -435,6 +436,7 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
   document.getElementById("ttNext").addEventListener("click", function () { go(cur + 1); });
   tabs.forEach(function (t) { t.addEventListener("click", function () { go(+t.getAttribute("data-goto")); }); });
   document.addEventListener("keydown", function (e) {
+    if (e.target.closest && e.target.closest("input, textarea, select")) return; /* arrows belong to the text there */
     if (e.key === "ArrowRight") go(cur + 1);
     if (e.key === "ArrowLeft") go(cur - 1);
   });
@@ -449,12 +451,21 @@ description: "Every column and press mention by ISB's Prof. Prasanna Tantri, 201
 
   var lb = document.getElementById("ttLightbox");
   var lbImg = lb.querySelector("img");
+  var lbFrom = null;
   document.querySelectorAll(".tt-clip img").forEach(function (img) {
-    img.addEventListener("click", function () {
-      lbImg.src = img.src; lb.hidden = false; document.body.style.overflow = "hidden";
-    });
+    function enlarge() {
+      lbImg.src = img.src; lbImg.alt = img.alt; lb.hidden = false; document.body.style.overflow = "hidden";
+      lbFrom = img; lb.querySelector("button").focus();
+    }
+    img.tabIndex = 0; img.setAttribute("role", "button");
+    img.addEventListener("click", enlarge);
+    img.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enlarge(); } });
   });
-  function closeLb() { lb.hidden = true; lbImg.src = ""; document.body.style.overflow = ""; }
+  function closeLb() {
+    if (lb.hidden) return;
+    lb.hidden = true; lbImg.removeAttribute("src"); document.body.style.overflow = "";
+    if (lbFrom) lbFrom.focus();
+  }
   lb.addEventListener("click", closeLb);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) closeLb(); });
 
