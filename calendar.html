@@ -4,14 +4,16 @@ title: "The System's Timetable"
 permalink: /calendar/
 description: "Every date that moves the Indian financial system — MPC decisions, CPI on the 12th, WPI on the 14th, IIP on the 28th, GDP quarter-ends, the Budget, FOMC — with plain-English notes on why each matters. Subscribe as a calendar feed."
 ---
-
+{% assign ics = '/assets/calendar.ics' | absolute_url %}
+{% assign webcal = ics | replace: 'https://', 'webcal://' | replace: 'http://', 'webcal://' %}
 <section class="hero" style="padding-bottom:.5rem">
   <div class="container">
     <p class="eyebrow">The timetable · open to all</p>
     <h1 class="display">The system runs on a schedule.</h1>
     <p class="macro-intro">CPI lands on the 12th. WPI on the 14th. IIP on the 28th. The MPC meets six times a year on dates the RBI publishes every March, and money-supply data drops every Friday at five. None of this is secret — it is just never in one place. Here it is in one place, with what to watch in each print. The whole point of the course is that when the number drops, you already know what question to ask it.</p>
     <div class="hero-cta" style="margin-top:1rem">
-      <a class="btn btn-primary" href="{{ '/assets/calendar.ics' | relative_url }}" download>Subscribe — .ics for your calendar</a>
+      <a class="btn btn-primary" href="{{ webcal }}">Subscribe in your calendar</a>
+      <a class="btn btn-ghost" href="https://calendar.google.com/calendar/render?cid={{ webcal | url_encode }}" target="_blank" rel="noopener">Add to Google Calendar</a>
       <a class="btn btn-ghost" href="https://www.rbi.org.in/scripts/annualpolicy.aspx" target="_blank" rel="noopener">RBI's own MPC page →</a>
     </div>
   </div>
@@ -68,8 +70,9 @@ description: "Every date that moves the Indian financial system — MPC decision
     <div data-month-grid></div>
     <div class="mgrid" style="padding-top:.9rem">
       <p class="mgrid-title" style="margin-bottom:.4rem">Take it with you</p>
-      <p style="font:500 .78rem var(--sans);color:var(--ink-soft);margin:0 0 .6rem">Every date on this page, as a calendar feed.</p>
-      <a class="btn btn-primary" style="font-size:.8rem;padding:.5rem 1rem" href="{{ '/assets/calendar.ics' | relative_url }}" download>Subscribe (.ics)</a>
+      <p style="font:500 .78rem/1.5 var(--sans);color:var(--ink-soft);margin:0 0 .6rem">Every date on this page, as a calendar feed. New dates turn up on their own.</p>
+      <a class="btn btn-primary" style="font-size:.8rem;padding:.5rem 1rem" href="{{ webcal }}">Subscribe</a>
+      <p style="font:500 .78rem/1.5 var(--sans);color:var(--ink-soft);margin:.7rem 0 0">Or <a href="{{ '/assets/calendar.ics' | relative_url }}" download>download the file</a>, for a one-time copy.</p>
     </div>
   </aside>
   <p class="w-note" style="grid-column:1/-1;margin-top:1.4rem">Sources: RBI MPC calendar for FY27 (published 23 Mar 2026), MoSPI advance release calendar, federalreserve.gov. Dates marked <em>tentative</em> firm up close to release; the 12th/14th/28th rules shift to the next working day over holidays. FY28 MPC dates appear here when the RBI publishes them (~March 2027).</p>
@@ -92,10 +95,11 @@ description: "Every date that moves the Indian financial system — MPC decision
   upcoming.slice(0,4).forEach(function(u){
     var days = Math.round((u.d - today)/864e5);
     var chip = document.createElement("a");
-    chip.className = "evt-chip"; chip.href = "#";
+    u.el.id = u.el.id || "cal-" + u.el.getAttribute("data-date") + "-" + rows.indexOf(u.el);
+    chip.className = "evt-chip"; chip.href = "#" + u.el.id;
     chip.innerHTML = "<strong>" + (days===0?"today":days===1?"tomorrow":"in "+days+" days") + "</strong> " +
       u.el.querySelector(".cal-title").textContent.replace("shifted","").trim();
-    chip.addEventListener("click", function(e){ e.preventDefault(); u.el.scrollIntoView({behavior:"smooth", block:"center"}); u.el.classList.add("cal-flash"); setTimeout(function(){u.el.classList.remove("cal-flash");},1600); });
+    chip.addEventListener("click", function(){ u.el.classList.add("cal-flash"); setTimeout(function(){u.el.classList.remove("cal-flash");},1600); });
     next.appendChild(chip);
   });
   document.getElementById("calAsOf").textContent = "today: " + today.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});

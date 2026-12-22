@@ -34,9 +34,9 @@
         var evs = byDate[key] || [];
         var cls = "mgrid-day" + (evs.length ? " has" : "") + (d.getTime() === today.getTime() ? " today" : "") + (d < today ? " dim" : "");
         var dots = evs.length ? '<span class="mgrid-dots">' + evs.slice(0, 3).map(function (e) { return "<i class='" + e.cat + "'></i>"; }).join("") + "</span>" : "";
-        html += '<span class="' + cls + '" data-day="' + key + '" ' + (evs.length ? 'role="button" tabindex="0" aria-label="' + evs.length + ' release(s)"' : "") + ">" + day + dots + "</span>";
+        html += '<span class="' + cls + '" data-day="' + key + '" ' + (evs.length ? 'role="button" tabindex="0" aria-label="' + day + " " + MONTHS[m] + ", " + evs.length + (evs.length === 1 ? " release" : " releases") + '"' : "") + ">" + day + dots + "</span>";
       }
-      html += '</div><div class="mgrid-out"><p class="none">Tap a dotted day — what drops, and when.</p></div>' +
+      html += '</div><div class="mgrid-out" aria-live="polite"><p class="none">Tap a dotted day — what drops, and when.</p></div>' +
         '<div class="mgrid-legend"><span><i style="background:var(--accent)"></i>RBI</span><span><i style="background:var(--gold)"></i>data & fiscal</span><span><i style="background:var(--ink-soft)"></i>Fed</span></div>';
       el.innerHTML = html;
       el.querySelectorAll("[data-nav]").forEach(function (b) {
@@ -53,7 +53,7 @@
       }
       el.querySelectorAll(".mgrid-day.has").forEach(function (dayEl) {
         dayEl.addEventListener("click", function () { show(dayEl.getAttribute("data-day"), dayEl); });
-        dayEl.addEventListener("keydown", function (e) { if (e.key === "Enter") show(dayEl.getAttribute("data-day"), dayEl); });
+        dayEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(dayEl.getAttribute("data-day"), dayEl); } });
       });
     }
     draw();
