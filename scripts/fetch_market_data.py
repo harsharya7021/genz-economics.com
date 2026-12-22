@@ -1,182 +1,179 @@
 #!/usr/bin/env python3
-"""Morning market refresh for the Bloomburger Terminal.
+"""Market refresh for the Bloomburger Terminal.
 
-Updates the LIVE metrics in _data/macro.json ("auto" block) and _data/markets.yml
-from FRED (needs FRED_API_KEY) + Yahoo Finance. If a source fails, the previous
-value is kept — the page never blanks. The MANUAL India prints (repo, CPI, WPI,
-GDP, REER, Fed rate) are deliberately left untouched; you update those on their
-release days.
+Rewrites the "auto" block of _data/macro.json. The "manual" block (repo, CPI,
+WPI, GDP, G-sec, Fed, REER) is never touched: Harsh fills those in by hand.
 
-  FRED  → USD/INR (DEXINUS), Brent (DCOILBRENTEU), US 10Y (DGS10)
-  Yahoo → NIFTY 50 (^NSEI), SENSEX (^BSESN), Gold (GC=F)
+  FRED  -> USD/INR (DEXINUS), Brent (DCOILBRENTEU), US 10Y (DGS10); needs FRED_API_KEY
+  Yahoo -> NIFTY 50, SENSEX, gold; and the three above when FRED has nothing newer
+
+Rules this file keeps:
+  * Only finished sessions count. The scheduled job often runs hours late, with
+    the exchange open, and Yahoo then returns today's running price in the slot
+    where the close will go. That bar is dropped, so "close" means close.
+  * Every figure carries its own date. Sources publish at different speeds, and
+    one shared date hid that.
+  * A source that fails, or returns something absurd, changes nothing: the last
+    good figure stays, with the date it really belongs to.
+  * A yield moves in basis points, not per cent of itself.
+
+Standard library only. Tests: python3 -m unittest discover -s tests
 """
-import datetime
+import datetime as dt
 import json
 import os
 import sys
 import urllib.parse
 import urllib.request
 
-FRED_KEY = os.environ.get("FRED_API_KEY", "").strip()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "_data", "macro.json")
 UA = {"User-Agent": "Mozilla/5.0 (gze-market-bot)"}
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAX_DAILY_MOVE = 0.20  # a bigger one-day move than this is a bad reading, not news
 
 
-def _get(url):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=25) as r:
-        return r.read().decode("utf-8")
+def log(*args):
+    print(*args, file=sys.stderr)
 
 
-def fred_series(series_id, n=10):
-    """Recent (date, float) closes, oldest→newest, or [] on failure."""
-    if not FRED_KEY:
-        print("no FRED_API_KEY — skipping", series_id, file=sys.stderr)
+def get_json(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+# ── sources: each gives [(ISO date, value)], oldest first ─────────────
+def parse_fred(data):
+    out = []
+    for o in data.get("observations", []):
+        try:
+            out.append((o["date"], float(o["value"])))
+        except (KeyError, TypeError, ValueError):
+            continue  # FRED writes "." for a holiday
+    return sorted(out)
+
+
+def parse_yahoo(data, now):
+    """Daily closes, without the bar of a session that is still open at `now` (epoch seconds)."""
+    res = data["chart"]["result"][0]
+    offset = res["meta"].get("gmtoffset", 0)
+
+    def local_day(ts):
+        """The exchange's own calendar day, whatever machine this runs on. The two
+        hours keep a midnight bar on its day when the clocks have since changed."""
+        return dt.datetime.fromtimestamp(ts + offset + 7200, dt.timezone.utc).date().isoformat()
+
+    bars = [(local_day(ts), close)
+            for ts, close in zip(res["timestamp"], res["indicators"]["quote"][0]["close"])
+            if close is not None]
+    session = res["meta"].get("currentTradingPeriod", {}).get("regular", {})
+    if session and now < session["end"]:
+        open_day = local_day(session["start"])
+        bars = [b for b in bars if b[0] < open_day]
+    # the running bar can sit beside the day's own bar: keep one value per day
+    return sorted(dict(bars).items())
+
+
+def fred(series_id, key):
+    if not key:
         return []
+    query = urllib.parse.urlencode({"series_id": series_id, "api_key": key, "file_type": "json",
+                                    "sort_order": "desc", "limit": 40})
     try:
-        q = urllib.parse.urlencode({
-            "series_id": series_id, "api_key": FRED_KEY, "file_type": "json",
-            "sort_order": "desc", "limit": n * 4,
-        })
-        data = json.loads(_get("https://api.stlouisfed.org/fred/series/observations?" + q))
-        out = []
-        for o in data.get("observations", []):
-            if o.get("value") in (".", "", None):
-                continue
-            try:
-                out.append((o["date"], float(o["value"])))
-            except ValueError:
-                continue
-        return out[:n][::-1]
-    except Exception as e:  # noqa: BLE001
-        print("FRED", series_id, "failed:", e, file=sys.stderr)
+        return parse_fred(get_json("https://api.stlouisfed.org/fred/series/observations?" + query))
+    except Exception as e:  # noqa: BLE001 - any failure means "keep the old figure"
+        log("FRED", series_id, "failed:", type(e).__name__)  # not the message: it can hold the key
         return []
 
 
-def yahoo_series(symbol, n=10):
-    """Recent daily closes from Yahoo, oldest→newest, or [] on failure."""
+def yahoo(symbol, now):
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(symbol)
     try:
-        url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
-               + urllib.parse.quote(symbol) + "?interval=1d&range=1mo")
-        data = json.loads(_get(url))
-        res = data["chart"]["result"][0]
-        ts = res["timestamp"]
-        closes = res["indicators"]["quote"][0]["close"]
-        pairs = [(datetime.date.fromtimestamp(t).isoformat(), c)
-                 for t, c in zip(ts, closes) if c is not None]
-        return pairs[-n:]
+        return parse_yahoo(get_json(url + "?interval=1d&range=1mo"), now)
     except Exception as e:  # noqa: BLE001
-        print("Yahoo", symbol, "failed:", e, file=sys.stderr)
+        log("Yahoo", symbol, "failed:", e)
         return []
 
 
-def last(series):
-    return series[-1][1] if series else None
+def newer(a, b):
+    """Whichever series ends later; `a` on a tie. The two are never mixed."""
+    if not a or not b:
+        return a or b
+    return b if b[-1][0] > a[-1][0] else a
 
 
-def last_date(series):
-    return series[-1][0] if series else None
+# ── turning a series into a tile ──────────────────────────────────────
+def signed(x, dec):
+    return ("−" if x < 0 else "+") + f"{abs(x):,.{dec}f}"
 
 
-def pct_chg(series):
-    if len(series) < 2 or not series[-2][1]:
-        return 0.0
-    return round((series[-1][1] - series[-2][1]) / series[-2][1] * 100, 2)
-
-
-def abs_chg(series):
+def tile(series, show, is_yield=False):
+    """The fields the page reads, or None when the series can't be trusted."""
     if len(series) < 2:
-        return 0.0
-    return series[-1][1] - series[-2][1]
+        return None
+    (_, before), (day, value) = series[-2:]
+    if before <= 0 or value <= 0 or abs(value / before - 1) > MAX_DAILY_MOVE:
+        return None
+    pct = round((value - before) / before * 100, 2)
+    return {
+        "v": show(value),
+        "chg": pct,
+        "chg_text": f"{signed((value - before) * 100, 0)} bps" if is_yield else f"{signed(pct, 2)}%",
+        "date": day,
+        "spark": [round(v, 3) for _, v in series[-8:]],
+    }
 
 
-def spark(series, k=8):
-    return [round(v, 3) for _, v in series][-k:]
-
-
-def grp(x, dec=2):
-    return f"{x:,.{dec}f}"
-
-
-def signed(x, dec=2):
-    return ("+" if x >= 0 else "−") + f"{abs(x):,.{dec}f}"
-
-
-# ── fetch ───────────────────────────────────────────────────────────
-series = {
-    "nifty":  yahoo_series("^NSEI"),
-    "sensex": yahoo_series("^BSESN"),
-    "gold":   yahoo_series("GC=F"),
-    "usdinr": fred_series("DEXINUS") or yahoo_series("INR=X"),
-    "brent":  fred_series("DCOILBRENTEU") or yahoo_series("BZ=F"),
-    "ust10y": fred_series("DGS10") or yahoo_series("^TNX"),
+TILES = {
+    "nifty": (lambda v: f"{v:,.2f}", False),
+    "sensex": (lambda v: f"{v:,.2f}", False),
+    "usdinr": (lambda v: f"{v:,.2f}", False),
+    "brent": (lambda v: f"${v:,.2f}", False),
+    "gold": (lambda v: f"${v:,.0f}", False),
+    "ust10y": (lambda v: f"{v:.2f}%", True),
 }
 
-# ── macro.json "auto" block ─────────────────────────────────────────
-mj_path = os.path.join(HERE, "_data", "macro.json")
-mj = json.load(open(mj_path, encoding="utf-8"))
-auto = mj.setdefault("auto", {})
 
-FMT = {
-    "nifty":  lambda v: grp(v, 2),
-    "sensex": lambda v: grp(v, 2),
-    "usdinr": lambda v: grp(v, 2),
-    "brent":  lambda v: "$" + grp(v, 2),
-    "gold":   lambda v: "$" + grp(v, 0),
-    "ust10y": lambda v: grp(v, 2) + "%",
-}
-for key, s in series.items():
-    if s and key in auto:
-        auto[key]["v"] = FMT[key](last(s))
-        auto[key]["chg"] = pct_chg(s)
-        auto[key]["spark"] = spark(s)
+def apply(macro, series):
+    """Update macro["auto"] in place. Returns the keys that changed."""
+    changed = []
+    for key, (show, is_yield) in TILES.items():
+        if key not in macro["auto"]:
+            continue
+        fresh = tile(series.get(key) or [], show, is_yield)
+        have = macro["auto"][key]
+        if fresh is None:
+            log(key, "- nothing usable, keeping", have.get("v"), have.get("date", "(undated)"))
+        elif fresh["date"] < have.get("date", ""):
+            log(key, "- source is older than what we have, keeping", have["date"])
+        elif any(have.get(k) != v for k, v in fresh.items()):
+            have.update(fresh)
+            changed.append(key)
+    macro.pop("as_of", None)  # one date for six sources was the bug
+    return changed
 
-newest = max([d for d in (last_date(series["nifty"]), last_date(series["usdinr"]),
-                          last_date(series["ust10y"])) if d] or [None])
-if newest:
-    mj["as_of"] = datetime.date.fromisoformat(newest).strftime("%-d %b %Y") + " close"
-json.dump(mj, open(mj_path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-open(mj_path, "a", encoding="utf-8").write("\n")
-print("macro.json updated; as_of =", mj.get("as_of"))
 
-# ── markets.yml (NIFTY, SENSEX, USD/INR live; India 10Y left as-is) ──
-try:
-    import yaml  # PyYAML — installed in the workflow
-    mk_path = os.path.join(HERE, "_data", "markets.yml")
-    mk = yaml.safe_load(open(mk_path, encoding="utf-8")) or {}
-    old = {t.get("symbol"): t for t in mk.get("tickers", [])}
+def main():
+    now = dt.datetime.now(dt.timezone.utc).timestamp()
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    series = {
+        "nifty": yahoo("^NSEI", now),
+        "sensex": yahoo("^BSESN", now),
+        "gold": yahoo("GC=F", now),
+        "usdinr": newer(fred("DEXINUS", key), yahoo("INR=X", now)),
+        "brent": newer(fred("DCOILBRENTEU", key), yahoo("BZ=F", now)),
+        "ust10y": newer(fred("DGS10", key), yahoo("^TNX", now)),
+    }
+    with open(DATA, encoding="utf-8") as f:
+        macro = json.load(f)
+    changed = apply(macro, series)
+    with open(DATA, "w", encoding="utf-8") as f:
+        json.dump(macro, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    for k, t in macro["auto"].items():
+        print(f"{k:7} {t.get('v')!s:>12}  {t.get('chg_text', ''):>9}  {t.get('date', 'undated')}{'  *' if k in changed else ''}")
+    if not any(series.values()):
+        sys.exit("every source failed: nothing was updated")
 
-    def ticker(symbol, code, s, dec=2, suffix=""):
-        prev = old.get(symbol, {})
-        if not s:
-            return prev  # keep last good snapshot
-        v = last(s)
-        return {
-            "symbol": symbol, "code": code,
-            "value": grp(v, dec) + suffix,
-            "change": signed(abs_chg(s), dec),
-            "pct": signed(pct_chg(s), 2) + "%",
-            "dir": "up" if abs_chg(s) >= 0 else "down",
-            "spark": spark(s),
-        }
 
-    mk["tickers"] = [
-        ticker("NIFTY 50", "^NSEI", series["nifty"]),
-        ticker("SENSEX", "BSE", series["sensex"]),
-        ticker("USD / INR", "FX", series["usdinr"]),
-        old.get("10Y G-Sec", {"symbol": "10Y G-Sec", "code": "IN10Y",
-                              "value": "6.72%", "change": "0.00", "pct": "0.00%",
-                              "dir": "down", "spark": [6.72]}),  # India 10Y: manual
-    ]
-    if newest:
-        mk["as_of"] = datetime.date.fromisoformat(newest).strftime("%-d %b %Y")
-    header = ("# Market snapshot for the ticker widget. LIVE tickers (NIFTY, SENSEX,\n"
-              "# USD/INR) are refreshed each weekday morning by the market-data workflow;\n"
-              "# the India 10Y G-Sec line is maintained by hand. Do not hand-edit the\n"
-              "# live tickers — the job overwrites them.\n")
-    with open(mk_path, "w", encoding="utf-8") as f:
-        f.write(header)
-        yaml.safe_dump(mk, f, sort_keys=False, allow_unicode=True, default_flow_style=False)
-    print("markets.yml updated")
-except Exception as e:  # noqa: BLE001
-    print("markets.yml update skipped:", e, file=sys.stderr)
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,16 @@
+{% comment %} "This figure has been overtaken", worked out from the calendar. Used by macro-watch.html, which sets today_n and now_s. {% endcomment %}
+{%- assign set_n = include.print.updated | date: "%Y%m%d" | plus: 0 -%}
+{%- assign set_s = include.print.updated | date: "%s" | plus: 0 -%}
+{%- assign due = "" -%}
+{%- if include.print.release -%}
+  {%- for e in site.data['ifs-calendar'].events -%}
+    {%- assign e_n = e.date | date: "%Y%m%d" | plus: 0 -%}
+    {%- if e.title contains include.print.release and e_n > set_n and e_n < today_n -%}
+      {%- assign due = e.date | date: "%-d %b %Y" -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if due != "" -%}<p class="print-due">Older figure: a newer release came out on {{ due }}</p>{%- endif -%}
+{%- elsif include.print.max_age_days -%}
+  {%- assign age = now_s | minus: set_s | divided_by: 86400 -%}
+  {%- if age > include.print.max_age_days -%}<p class="print-due">Older figure: last updated {{ include.print.updated | date: "%-d %b %Y" }}</p>{%- endif -%}
+{%- endif -%}
