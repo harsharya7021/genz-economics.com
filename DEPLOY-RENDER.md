@@ -1,3 +1,6 @@
+> **Not in use.** The site is published by GitHub Pages (`.github/workflows/pages.yml`).
+> Kept for reference; see `README.md`.
+
 # Deploy on Render (and why no VPS)
 
 **No VPS needed.** This is a static Jekyll site (plain HTML/CSS/JS after build) +
