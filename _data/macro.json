@@ -95,58 +95,65 @@
   "manual": {
     "repo": {
       "label": "RBI repo rate",
-      "v": "5.25%",
-      "as_of": "Jun 2026 MPC (held, 6–0)",
-      "note": "Neutral stance. Next decision: see calendar.",
-      "updated": "2026-07-05",
+      "v": "6.00%",
+      "as_of": "Dec 2026 MPC (raised 50 bps, 5–1)",
+      "note": "Calibrated tightening. Next decision: see calendar.",
+      "updated": "2026-12-04",
+      "source": "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64116",
       "release": "RBI MPC decision"
     },
     "cpi": {
       "label": "CPI inflation (YoY)",
-      "v": "3.9%",
-      "as_of": "May 2026 print",
-      "note": "New 2024 base. Food 4.8%.",
-      "updated": "2026-07-05",
+      "v": "6.2%",
+      "as_of": "Nov 2026 print",
+      "note": "2024 base. Food 9.0%.",
+      "updated": "2026-12-14",
+      "source": "https://pib.gov.in/PressReleasePage.aspx?PRID=2349348",
       "release": "CPI inflation"
     },
     "wpi": {
       "label": "WPI inflation (YoY)",
-      "v": "9.7%",
-      "as_of": "May 2026 print",
-      "note": "First print on the new 2022-23 base — fuel & power at 30% did the damage.",
-      "updated": "2026-07-05",
+      "v": "11.9%",
+      "as_of": "Nov 2026 print",
+      "note": "2022-23 base. Down from 12.3% in October.",
+      "updated": "2026-12-14",
+      "source": "https://pib.gov.in/PressReleasePage.aspx?PRID=2349238",
       "release": "WPI inflation"
     },
     "gdp": {
       "label": "GDP growth (last quarter)",
-      "v": "7.8%",
-      "as_of": "Q4 FY26",
-      "note": "New 2022-23 base. Private consumption and investment carried it.",
-      "updated": "2026-07-05",
+      "v": "7.9%",
+      "as_of": "Q2 FY27",
+      "note": "2022-23 base. The first half of FY27 also grew 7.9%.",
+      "updated": "2026-11-30",
+      "source": "https://www.mospi.gov.in/uploads/release_calendar/1796035887893_Press_Note_on_GDP_Estimates_for_Q2_2026-27.pdf",
       "release": "GDP Q"
     },
     "in10y": {
       "label": "India 10Y G-sec (%)",
-      "v": "6.72%",
-      "as_of": "3 Jul close",
-      "note": "Fifteen-week low — foreign buying ahead of the index-inclusion call.",
-      "updated": "2026-07-05",
+      "v": "7.28%",
+      "as_of": "22 Dec close",
+      "note": "Up 56 bps since early July.",
+      "updated": "2026-12-22",
+      "source": "https://squawknews.com/news/1131389-india-10-yr-benchmark-govt-bond-yield-ends-at-7-2821-previous-close-7-2722",
       "max_age_days": 7
     },
     "fedrate": {
       "label": "US Fed funds (upper)",
-      "v": "3.75%",
-      "as_of": "Jun 2026 FOMC (held)",
-      "note": "Warsh's first hold — the dots flipped toward a hike.",
-      "updated": "2026-07-05",
+      "v": "4.25%",
+      "as_of": "Dec 2026 FOMC (raised 25 bps, 12–0)",
+      "note": "Target range 4 to 4.25%.",
+      "updated": "2026-12-09",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
       "release": "US FOMC decision"
     },
     "reer": {
       "label": "INR REER (40-currency)",
-      "v": "94.0",
-      "as_of": "Apr 2026 bulletin",
-      "note": "Lowest since 2015 — the rupee is cheap in real terms. The dosa test lives here.",
-      "updated": "2026-07-05",
+      "v": "93.1",
+      "as_of": "Nov 2026 bulletin",
+      "note": "October figure. September was 92.1.",
+      "updated": "2026-11-25",
+      "source": "https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx",
       "max_age_days": 45
     }
   }
