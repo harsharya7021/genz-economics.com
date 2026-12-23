@@ -129,6 +129,41 @@ test("a comment with a broken name cannot blank the thread", async (t) => {
   assert.deepEqual(page.errors, []);
 });
 
+test("a comment is signed as the token says, and its author can take it back", async (t) => {
+  const page = await visit(t);
+  await page.addInitScript(() => { window.__fb = { apps: [], popups: 0, redirects: 0, writes: [], comments: [
+    { uid: "uid-1", name: "Test Student", photo: "", text: "Mine" }, { uid: "uid-2", name: "Asha", photo: "", text: "Hers" }] }; });
+  await page.open("/discussions/");
+  await page.waitForFunction(() => /Hers/.test(document.querySelector(".cmt-list")?.textContent || ""));
+  assert.equal(await page.locator(".cmt-del").count(), 0, "signed out: nothing to delete");
+
+  /* the browser remembers an old name and a photo from somewhere else; the token knows better */
+  await page.fb({ next: { email: "student@pgp.isb.edu", displayName: "Old Name", tokenName: "Test Student", photoURL: "https://elsewhere.example/me.png" } });
+  await page.click(".cmt-signin");
+  await page.waitForSelector(".cmt-input");
+  await page.fill(".cmt-input", "Why not five per cent?"); await page.click(".cmt-post");
+  await page.waitForFunction(() => window.__fb.writes.length === 1);
+  const { data } = (await page.fb()).writes[0];
+  assert.deepEqual([data.name, data.photo, data.uid, data.thread.split("-")[0]], ["Test Student", "", "uid-1", "weekly"]);
+
+  assert.equal(await page.locator(".cmt-del").count(), 1, "only my own comment can be deleted");
+  await page.click(".cmt-del");
+  assert.equal((await page.fb()).deletes, undefined, "one press is not enough");
+  await page.click(".cmt-del");
+  await page.waitForFunction(() => (window.__fb.deletes || []).length === 1);
+  assert.deepEqual((await page.fb()).deletes, ["comments/c0"]);
+});
+
+test("if sign-in can't load, pages still show their signed-out selves", async (t) => {
+  const page = await visit(t);
+  await page.route(/firebasejs/, (route) => route.abort());
+  await page.goto(site.url + "/discussions/");
+  await page.waitForSelector("#gzeAcct:not([hidden])");
+  await page.waitForSelector(".cmt-note");
+  assert.match(await page.textContent("#gzeAcctFull"), /Not signed in/);
+  assert.deepEqual(page.errors, []);
+});
+
 test("the Wage Watch points at missing answers, and stores nothing that identifies", async (t) => {
   const page = await visit(t);
   await page.open("/wage-watch/");

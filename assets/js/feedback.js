@@ -96,16 +96,18 @@
     sendBtn.disabled = true; status.className = "fb-status"; status.textContent = "Sending…";
     var payload = {
       type: (form.querySelector('input[name="fbType"]:checked') || {}).value || "feedback",
-      message: msg,
+      /* every length here is the database rule's limit: one character over and
+         the whole message is refused */
+      message: msg.slice(0, 5000),
       name: form.querySelector(".fb-name").value.trim().slice(0, 120),
       email: form.querySelector(".fb-email").value.trim().slice(0, 200),
-      page: location.pathname,
-      url: location.href,
-      ua: navigator.userAgent,
+      page: location.pathname.slice(0, 300),
+      url: location.href.slice(0, 2000),
+      ua: navigator.userAgent.slice(0, 600),
       status: "new"
     };
     (window.GZE_auth ? window.GZE_auth.firestore() : Promise.reject(new Error("no-sign-in-module"))).then(function (f) {
-      if (me) { payload.uid = me.uid; if (!payload.email) payload.email = me.email || ""; if (!payload.name) payload.name = me.displayName || ""; }
+      if (me) { payload.uid = me.uid; if (!payload.email) payload.email = (me.email || "").slice(0, 200); if (!payload.name) payload.name = (me.displayName || "").slice(0, 120); }
       payload.createdAt = f.fs.serverTimestamp();
       return f.fs.addDoc(f.fs.collection(f.db, "tickets"), payload);
     }).then(function () {

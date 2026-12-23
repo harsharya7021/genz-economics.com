@@ -14,6 +14,7 @@
                      the browser will treat the window as an unwanted pop-up.
      .signOut()
      .idToken()      a fresh ID token, for the Workers.
+     .claims()       what that token says about the reader (name, picture…).
      .firestore()    { db, fs } on the same signed-in app, loaded on first use.
      .notice(text)   a short message at the foot of the screen.
 
@@ -69,6 +70,9 @@
     loading.catch(function (err) {
       console.error("[gze] sign-in could not load:", err);
       loading = null; /* so the next click tries again */
+      /* until then every page shows its signed-out self, with its sign-in
+         button, instead of waiting for an answer that isn't coming */
+      if (!settled) { settled = true; listeners.forEach(tell); }
     });
     return loading;
   }
@@ -147,6 +151,13 @@
     idToken: function () {
       return live && live.auth.currentUser
         ? live.auth.currentUser.getIdToken()
+        : Promise.reject(new Error("signed-out"));
+    },
+    /* The database checks a comment's name against the token, not against what
+       this browser remembers, so anything signed with a name asks here. */
+    claims: function () {
+      return live && live.auth.currentUser
+        ? live.auth.currentUser.getIdTokenResult().then(function (r) { return r.claims || {}; })
         : Promise.reject(new Error("signed-out"));
     },
     firestore: firestore,
