@@ -4,6 +4,7 @@ title: "Borrowed Dollars, Printed Rupees"
 dek: "The RBI opened a window in June expecting $40 billion. On 2 September it counted $136.4 billion. That money is not a gift — it is dollar debt, repayable in dollars, and paying for it released about ₹10 lakh crore of fresh rupees into a banking system with nowhere good to put them. The professor's verdict on the RBI: having done a bad thing, they have not yet done the worst thing. This session is about what they do next, and who pays."
 date: 2026-09-06
 session: 20
+stream_id: dfccd23e40aaea8a5d796562393f842b
 tags: [fcnr, rupee, rbi, liquidity, external-debt, vrrr, mss, india]
 excerpt_override: "Session 20 — $127.2bn of FCNR(B) deposits, $136.4bn all in, against an RBI internal estimate of $80bn. Two doors on the dollars, three on the rupees, and a ₹10,31,465 crore absorption screen the RBI is now rolling over one night at a time. Five machines, a negative carry trade that costs about $3bn a year, and nine places where the class figures did not survive the check."
 authors:
