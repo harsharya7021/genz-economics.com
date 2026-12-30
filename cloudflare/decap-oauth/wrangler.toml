@@ -2,6 +2,10 @@ name = "gze-decap-oauth"
 main = "worker.js"
 compatibility_date = "2024-11-06"
 
+[vars]
+# Enough to save to a public repository. Change to "repo" if it goes private.
+GITHUB_SCOPE = "public_repo"
+
 # Secrets are NOT set here — never commit them. Set them once after deploy:
 #   wrangler secret put GITHUB_CLIENT_ID
 #   wrangler secret put GITHUB_CLIENT_SECRET

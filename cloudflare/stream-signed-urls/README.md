@@ -46,14 +46,10 @@ after this call. Don't commit it. Don't paste it in chat with me.
 
 ## 3. Deploy the Worker
 
-From this folder:
+Double-click `deploy-workers.command` in the repo folder. It runs the tests, shows a
+dry run and asks before it deploys. (By hand: `npx wrangler@4 deploy` in this folder.)
 
-```
-cd cloudflare/stream-signed-urls
-wrangler deploy
-```
-
-Wrangler prints the live URL, something like:
+It prints the live URL, something like:
 
 ```
 https://gze-stream-token.<your-subdomain>.workers.dev

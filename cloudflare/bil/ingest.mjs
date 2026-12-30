@@ -9,9 +9,13 @@
  * It deliberately does NOT touch: the WhatsApp group, student messages, or the
  * third-party copyrighted PDFs. Only his material, cleanly attributed.
  *
+ * Notes still marked `draft: true` are left out: BIL would quote them, with a
+ * link, before anyone has published them.
+ *
  * Usage:
+ *   BIL_DRY=1 node cloudflare/bil/ingest.mjs        # preview, needs no token
  *   CF_ACCOUNT_ID=... CF_API_TOKEN=... node cloudflare/bil/ingest.mjs
- *   wrangler vectorize insert gze-bil --file cloudflare/bil/corpus.ndjson
+ *   then the wrangler command(s) it prints
  *
  * The API token needs the "Workers AI: Read" permission (for embeddings).
  */
@@ -43,6 +47,7 @@ const clean = (s) => s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim()
 const deMd = (s) => s
   .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")     // images
   .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")   // links → their text
+  .replace(/\{%[^%]*%\}|\{\{[^}]*\}\}|\{:[^}]*\}/g, " ") // Jekyll tags, {: width="375" …}
   .replace(/^[ \t]*[-*+]\s+/gm, "")          // bullet markers
   .replace(/^[ \t]*\d+\.\s+/gm, "")          // numbered markers
   .replace(/^\s{0,3}([-*_])\1{2,}\s*$/gm, "") // --- *** ___ horizontal rules
@@ -97,9 +102,11 @@ function sectionsFromHtml(html) {
 const chunks = [];
 const add = (text, meta) => { const t = text.trim(); if (t.length >= 60) chunks.push({ text: t, meta }); };
 
-// 1) session notes
-for (const f of fs.readdirSync(path.join(ROOT, "_posts")).filter((f) => f.endsWith(".md"))) {
+// 1) session notes, published ones only
+const drafts = [];
+for (const f of fs.readdirSync(path.join(ROOT, "_posts")).filter((f) => f.endsWith(".md")).sort()) {
   const raw = fs.readFileSync(path.join(ROOT, "_posts", f), "utf8");
+  if (/^draft:\s*true\s*$/m.test(raw.split(/^---$/m)[1] || "")) { drafts.push(f); continue; }
   const title = (raw.match(/^title:\s*"?(.+?)"?\s*$/m) || [])[1] || f;
   const url = "/" + f.replace(/^(\d{4})-(\d{2})-\d{2}-(.+)\.md$/, "$1/$2/$3") + "/";
   for (const s of sectionsFromMd(raw)) for (const c of pack(s.body))
@@ -139,6 +146,7 @@ if (fs.existsSync(corpusDir)) {
 }
 
 console.log(`Chunked ${chunks.length} passages.`);
+if (drafts.length) console.log(`Left out ${drafts.length} drafts:\n  ${drafts.join("\n  ")}`);
 
 /* ── dry run: preview the corpus without spending on embeddings ─ */
 if (DRY) {
@@ -185,6 +193,12 @@ for (let i = 0; i < chunks.length; i += 50) {
   })));
   process.stdout.write(`  embedded ${Math.min(i + 50, chunks.length)}/${chunks.length}\r`);
 }
+/* Ids are positions (c0, c1, …), so a shorter library leaves old passages behind
+   under the last few ids. Name them; BIL would keep quoting them otherwise. */
+const before = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8").split("\n").filter(Boolean).length : 0;
+const leftover = Array.from({ length: Math.max(0, before - lines.length) }, (_, i) => "c" + (lines.length + i));
 fs.writeFileSync(OUT, lines.join("\n") + "\n");
 console.log(`\nWrote ${lines.length} vectors → ${path.relative(ROOT, OUT)}`);
-console.log(`Next: wrangler vectorize insert gze-bil --file ${path.relative(ROOT, OUT)}`);
+console.log(`Next (upsert, not insert: insert skips every id that already exists):`);
+console.log(`  npx wrangler vectorize upsert gze-bil --file ${path.relative(ROOT, OUT)}`);
+if (leftover.length) console.log(`  npx wrangler vectorize delete-vectors gze-bil --ids ${leftover.join(" ")}`);

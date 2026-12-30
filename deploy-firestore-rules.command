@@ -79,7 +79,7 @@ fi
 
 echo ""
 echo "[1/3] Rules to be deployed (collections covered):"
-grep -oE "match /[a-z_]+/\{" firestore.rules | sed 's/match \//      · /; s/\/{//' | sort -u
+grep -oE "match /[a-z_]+/\{" firestore.rules | grep -v databases | sed 's/match \//      · /; s/\/{//' | sort -u
 echo ""
 echo "      Everything not listed above is denied by the catch-all."
 echo ""
@@ -95,6 +95,7 @@ if ! firebase deploy --only firestore:rules --project genz-economics; then
 fi
 
 echo ""
-echo "[3/3] Verify from the site: open https://genz-economics.com/wage-watch/ ,"
-echo "      sign in, and file a report. It should go straight through."
+echo "[3/3] Verify from the site: open https://genz-economics.com , press Feedback in the"
+echo "      footer and send the word test. It should say \"Got it\". Then sign in and post"
+echo "      a comment on /discussions/ . (Not a Wage Watch report: that would join the data.)"
 finish 0 "Live on genz-economics."

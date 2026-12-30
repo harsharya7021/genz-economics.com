@@ -1,133 +1,77 @@
-# BIL — the RAG brother-in-law
+# BIL — the brother-in-law who has read the notes
 
-A retrieval chatbot that answers **only** from Prof. Tantri's own material: the
-session notes (`_posts`), the three long reads, and the glossary — all already
-in this repo. Everything runs on Cloudflare: **Workers AI** for embeddings and
-generation, **Vectorize** for search, a **Worker** as the gated endpoint. No
-OpenAI/Gemini key, no server to run.
+A question-and-answer bot that answers **only** from Prof. Tantri's own material:
+the published session notes (`_posts`), the three long reads and the glossary.
+Everything runs on Cloudflare: **Workers AI** for embeddings and answers,
+**Vectorize** for search, a **Worker** as the gated endpoint. No outside AI key,
+no server to run. Live on `/bil/` since 7 July 2026.
 
 ```
 question ─▶ bil-widget.js ──(Bearer firebase token)──▶ Worker
-                                                          │ embed (bge)
-                                                          │ search Vectorize
-                                                          │ generate (llama)
-              { answer, sources }  ◀───────────────────── │  from those passages only
+                                                          │ who is asking?   ../shared/viewer.js
+                                                          │ embed (bge) → search Vectorize
+                                                          │ answer (gemma; llama if it fails)
+              { answer, sources }  ◀───────────────────── │ from those passages only
 ```
 
-The widget contract is fixed by `assets/js/bil-widget.js`: it POSTs
-`{ question }` with `Authorization: Bearer <firebase id token>` and renders
-`{ answer, sources }`. This Worker matches it exactly.
+## What's in the library, and what isn't
 
----
+**In:** published session notes, the three essays, the glossary. His voice,
+already public on the site.
 
-## What's in the corpus (and what's deliberately not)
+**Out:** notes marked `draft: true`, the WhatsApp group and any student message
+(privacy), and the full text of other people's PDFs (we point to them). Cleaned
+lecture transcripts can be added: drop `.md`/`.txt` files in
+`cloudflare/bil/corpus/` and re-run the ingest.
 
-**In (clean tier):** session notes, the three essays, the glossary — his voice,
-already public on the site, safe to attribute.
+**The library does not update itself.** Until you refresh it (below), BIL knows
+nothing about a newer session, and keeps quoting text you have since changed.
 
-**Out:** the WhatsApp group and any student messages (privacy), and the
-full text of third-party copyrighted PDFs (we point to them, we don't ingest
-them). Cleaned lecture transcripts can be added later — drop `.md`/`.txt` files
-in `cloudflare/bil/corpus/` and re-run the ingest; they'll be picked up
-automatically.
+## Refreshing the library
 
----
+After publishing a session, from the repo folder:
 
-## One-time setup (run on your Mac — I can't push or use your CF account)
-
-**0. Log in to Cloudflare.** No global install needed — run wrangler through
-`npx` (it caches in your home dir, so no `sudo` / permission issues):
 ```bash
-npx wrangler login
+BIL_DRY=1 node cloudflare/bil/ingest.mjs          # preview: what goes in, what stays out
+CF_ACCOUNT_ID=... CF_API_TOKEN=... node cloudflare/bil/ingest.mjs
 ```
-Every `wrangler …` command below becomes `npx wrangler …`. (If you'd rather have
-it permanently on PATH without `sudo`, point npm at a user dir first:
-`npm config set prefix ~/.npm-global` and add `~/.npm-global/bin` to your PATH.)
 
-**1. Create the Vectorize index** (768 dims = the bge model; cosine distance)
+The token needs **Account · Workers AI · Read** (dash → My Profile → API Tokens).
+The script then prints the exact command to load the result:
+
 ```bash
-wrangler vectorize create gze-bil --dimensions=768 --metric=cosine
+npx wrangler vectorize upsert gze-bil --file cloudflare/bil/corpus.ndjson
 ```
 
-**2. Build the corpus** — chunk + embed the repo content into `corpus.ndjson`.
-Needs a Cloudflare API token with **Workers AI → Read** (make one at
-dash → My Profile → API Tokens):
-```bash
-cd cloudflare/bil
-CF_ACCOUNT_ID=<your-account-id> CF_API_TOKEN=<token> node ingest.mjs
-```
-You'll see `Wrote N vectors → cloudflare/bil/corpus.ndjson`.
+`upsert`, not `insert`: passages are numbered `c0, c1, …`, and `insert` skips every
+number that already exists, so the old text would stay. If the library got shorter,
+the script also prints a `delete-vectors` line for the leftovers.
 
-**3. Load the vectors**
-```bash
-wrangler vectorize insert gze-bil --file corpus.ndjson
-```
+## Deploying a change to the Worker
 
-**4. Deploy**
-```bash
-wrangler deploy
-```
-Copy the URL it prints, e.g. `https://gze-bil.<subdomain>.workers.dev`.
+Double-click `deploy-workers.command` in the repo folder. It runs the tests, shows a
+dry run and asks first. The endpoint's address is set in `bil.html` (`data-fn-url`).
 
-> No secret needed. The Worker verifies the Firebase sign-in token
-> cryptographically against Google's public keys (see `verify()` in
-> `worker.js`) — no API key, so the web apiKey's referrer restriction can't
-> break it. (An earlier version called Google's token-lookup endpoint with
-> that key and got blocked server-side; that's fixed.)
+Starting from nothing in a new Cloudflare account, create the index first:
+`npx wrangler vectorize create gze-bil --dimensions=768 --metric=cosine`
 
-**6. Point the widget at it.** In `bil.html`, set the endpoint on the chat:
-```html
-<div id="bilChat" data-fn-url="https://gze-bil.<subdomain>.workers.dev">
-```
-(See "Turning BIL on" below — the chat UI is currently the coming-soon panel.)
+## Who can ask
 
----
+Google sign-in with an `isb.edu` address (any subdomain) or the owner's, checked in
+`../shared/viewer.js`, the same check that guards the videos. Extra guests go in
+`ALLOWED` in `wrangler.toml`. Each person gets 10 questions a minute.
 
-## Turning BIL on (flip from "coming soon" to live)
+## Cost
 
-`bil.html` right now shows the coming-soon `.soon-panel`. To go live, restore the
-chat markup the widget expects — `#bilGate` (sign-in) and `#bilChat` (with
-`data-fn-url` set) containing `#bilForm`, an input, and a `#bilLog`. The old
-markup is in git history; I've kept `bil-widget.js` unchanged so it drops
-straight back in. Ping me and I'll swap the panel back for the live chat in one
-edit once the Worker URL exists.
-
----
-
-## Keeping it fresh
-
-Re-run whenever the notes change:
-```bash
-cd cloudflare/bil
-CF_ACCOUNT_ID=... CF_API_TOKEN=... node ingest.mjs
-wrangler vectorize insert gze-bil --file corpus.ndjson   # upserts by id
-```
-IDs are positional (`c0, c1, …`), so a full re-ingest overwrites cleanly. If you
-delete a lot of content and want a clean slate, recreate the index (step 1).
-
----
-
-## Cost (the estimate we ran)
-
-500 students, ~10% use BIL, a handful of questions each ≈ low **hundreds to low
-thousands of requests/month**. Per request: one small embed + one 8B-model
-generation + one vector query. That sits inside — or just barely past — the
-Workers AI / Vectorize free allowances, i.e. **~$0–5/month** at this scale.
-Generation on the 8B Llama is the main meter; if usage climbs, the lever is
-capping answer length (`max_tokens` in `worker.js`) or adding a per-user daily
-cap. No fixed monthly cost, nothing to babysit.
-
----
+One small embedding, one search and one short answer per question. At the scale we
+estimated (hundreds to low thousands of questions a month) that sits inside or just
+past Cloudflare's free allowance. The answer model is the main meter.
 
 ## Tuning knobs (all in `worker.js`)
 
-- `MIN_SCORE` (0.34) — raise to make BIL refuse more readily, lower if it's
-  refusing things that are actually in the notes.
-- `TOP_K` (8) — how many passages feed the answer.
-- `GEN_MODEL` — swap to a bigger Llama if answers feel thin.
-- `SYSTEM` — his persona and the guardrails (no tips, no gossip, refuse
-  off-corpus).
-- `ALLOW_ORIGIN` — the site origins allowed to call it.
-
-The allowlist (`emailAllowed`) mirrors the site: `*.isb.edu`, the professor, and
-you. Add one-off guests via the `ALLOWED` var in `wrangler.toml`.
+- `CONVINCED` (0.52): the best passage has to be at least this close before he answers.
+  Raise it if he wanders, lower it if he refuses things that are in the notes.
+- `MIN_SCORE` (0.34) and `TOP_K` (8): which passages, and how many, feed the answer.
+- `GEN_MODEL`, `BACKUP_MODEL`: the two answer models, from different families, because
+  the first has had spells of returning nothing.
+- `SYSTEM`: his persona and the guardrails (no tips, no gossip, nothing off the notes).

@@ -6,6 +6,20 @@
 
 ---
 
+> **Read this first (December 2026).** Below is the plan as it stood on 30 June 2026. What
+> actually runs is in `README.md`. The differences that matter:
+>
+> - The site is on **GitHub Pages**, not Render, and needs no VPS.
+> - The written notes are **open to read**. Only the recordings, the library and BIL sit
+>   behind the sign-in; the text was never moved into Firestore (Phase 3).
+> - Video is hard-gated as planned (Phase 2): a Worker signs a short pass, and Cloudflare
+>   refuses everyone without one.
+> - Firestore holds comments, feedback and the Wage Watch. The rules are `firestore.rules`.
+> - The Mailchimp list (§4) was never wired into the site.
+> - BIL and the editor at `/admin/` came later: `cloudflare/bil/`, `cloudflare/decap-oauth/`.
+
+---
+
 ## 1. The pivot — open → closed
 
 Gen Z Economics has moved from an **open, contribute-it-yourself archive** to a

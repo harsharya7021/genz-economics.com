@@ -46,6 +46,10 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      # Stops a broken build from replacing the live site. The lines marked ✗ in this
+      # step's log say what to fix; until then the site stays as it was.
+      - name: Check the built site
+        run: python3 -I tests/site_check.py _site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 

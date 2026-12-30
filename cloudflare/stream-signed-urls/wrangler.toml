@@ -6,3 +6,12 @@ compatibility_date = "2024-01-01"
 #   STREAM_SIGNING_KEY_ID   — the "id" from the Stream signing key you create
 #   STREAM_SIGNING_KEY_PEM  — the "pem" (private key) from that same signing key
 # See README.md in this folder for exact steps either way.
+
+# At most 30 tokens a minute for one person. Needs Wrangler 4.36 or later.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "2001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60

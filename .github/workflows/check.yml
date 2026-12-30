@@ -35,8 +35,11 @@ jobs:
       - name: Links, drafts, feed, sitemap, calendar
         run: python3 -I tests/site_check.py _site
 
-      - name: Market data
+      - name: Market data and video locks
         run: python3 -m unittest discover -s tests
+
+      - name: The three Workers
+        run: node --test tests/workers.test.mjs
 
       # Firebase and the Workers are stand-ins here: nothing live is touched.
       - name: What a reader can do, in Chrome
@@ -46,3 +49,18 @@ jobs:
         env:
           SITE_DIR: _site
           PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules/playwright-core/index.mjs
+
+  rules:
+    name: Database rules, on Google's emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25   # firebase-tools 16 refuses anything older
+      - run: npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-gze "node --test tests/firestore-rules.test.mjs"

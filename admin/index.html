@@ -11,6 +11,12 @@
        broker configured in config.yml (base_url). Only people with write
        access to the repo can log in and save — that is the "editorial rights"
        control. See cloudflare/decap-oauth/README.md for the one-time setup. -->
-  <script src="https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js"></script>
+  <!-- One exact version, and the browser refuses the file if a single byte differs:
+       this page holds a key that can write to the repo. To update, change the
+       version and paste the new hash from
+       curl -s <the address below> | openssl dgst -sha384 -binary | base64 -->
+  <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"
+          integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+          crossorigin="anonymous"></script>
 </body>
 </html>
