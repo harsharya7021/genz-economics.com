@@ -15,6 +15,15 @@ permalink: /macro-watch/
 <section class="macro-wrap">
   <div class="container">
     {% assign mx = site.data.macro %}
+    {% comment %}
+      Hand-entered figures go stale quietly, so the page checks. Each one in
+      _data/macro.json says when it was last updated, and either which calendar
+      event replaces it (`release`) or how many days it stays good for
+      (`max_age_days`). If that moment has passed, the figure says so. To clear
+      the note: put in the new figure and set `updated` to today.
+    {% endcomment %}
+    {% assign today_n = site.time | date: "%Y%m%d" | plus: 0 %}
+    {% assign now_s = site.time | date: "%s" | plus: 0 %}
     <div>
       <!-- Policy hero: next MPC big, CPI/repo split-pair -->
       <div class="pol-hero">
@@ -22,8 +31,8 @@ permalink: /macro-watch/
         <p class="pol-big" id="mpcCountdown">—</p>
         <p class="pol-when" id="mpcDate">from the RBI's published FY27 calendar</p>
         <div class="pol-split">
-          <div class="pol-cell"><p class="k">↓ {{ mx.manual.repo.label }}</p><p class="v">{{ mx.manual.repo.v }}</p><p class="m">{{ mx.manual.repo.as_of }}</p></div>
-          <div class="pol-cell"><p class="k">↑ {{ mx.manual.cpi.label }}</p><p class="v">{% if mx.manual.cpi.v %}{{ mx.manual.cpi.v }}{% else %}—{% endif %}</p><p class="m">{% if mx.manual.cpi.as_of != "" %}{{ mx.manual.cpi.as_of }}{% else %}updates on the 12th{% endif %}</p></div>
+          <div class="pol-cell"><p class="k">{{ mx.manual.repo.label }}</p><p class="v">{{ mx.manual.repo.v }}</p><p class="m">{{ mx.manual.repo.as_of }}</p>{% include print-due.html print=mx.manual.repo %}</div>
+          <div class="pol-cell"><p class="k">{{ mx.manual.cpi.label }}</p><p class="v">{% if mx.manual.cpi.v %}{{ mx.manual.cpi.v }}{% else %}—{% endif %}</p><p class="m">{% if mx.manual.cpi.as_of != "" %}{{ mx.manual.cpi.as_of }}{% else %}updates on the 12th{% endif %}</p>{% include print-due.html print=mx.manual.cpi %}</div>
         </div>
       </div>
 
@@ -34,8 +43,8 @@ permalink: /macro-watch/
         {% assign chgv = t.chg | default: 0 %}
         <div class="tile {% if forloop.index <= 2 %}tile-dark{% elsif forloop.index == 3 %}tile-gold{% else %}tile-dark{% endif %}">
           <div class="tile-top">
-            <span class="tile-sym">{{ t.label }}<span class="tile-name">{{ pair[0] }}</span></span>
-            <span class="tile-chg {% if chgv < 0 %}down{% else %}up{% endif %}">{% if t.chg %}{% if chgv < 0 %}▾{% else %}▴{% endif %} {{ t.chg }}%{% else %}·{% endif %}</span>
+            <span class="tile-sym">{{ t.label }}{% if t.date %}<span class="tile-name">close, {{ t.date | date: "%-d %b" }}</span>{% endif %}</span>
+            <span class="tile-chg {% if chgv < 0 %}down{% else %}up{% endif %}">{% if t.chg %}{% if chgv < 0 %}▾{% else %}▴{% endif %} {% if t.chg_text %}{{ t.chg_text }}{% else %}{{ t.chg }}%{% endif %}{% else %}·{% endif %}</span>
           </div>
           {% if t.spark.size > 1 %}<svg class="spark" data-dir="{% if chgv < 0 %}down{% else %}up{% endif %}" data-spark='{{ t.spark | jsonify }}' aria-hidden="true"></svg>{% endif %}
           {% if t.v %}<p class="tile-px">{{ t.v }}</p>{% else %}<p class="tile-empty">awaiting first fetch</p>{% endif %}
@@ -47,7 +56,7 @@ permalink: /macro-watch/
       <div class="section-head" style="margin-top:1.8rem"><h2>Policy &amp; prints</h2></div>
       {% for pair in mx.manual %}{% assign m = pair[1] %}{% if pair[0] != "repo" and pair[0] != "cpi" %}
       <div class="print-row">
-        <div><p class="n">{{ m.label }}</p><p class="d">{% if m.as_of != "" %}{{ m.as_of }} · {% endif %}{{ m.note }}</p></div>
+        <div><p class="n">{{ m.label }}</p><p class="d">{% if m.as_of != "" %}{{ m.as_of }} · {% endif %}{{ m.note }}</p>{% include print-due.html print=m %}</div>
         <p class="v">{% if m.v %}{{ m.v }}{% else %}<span style="opacity:.35">—</span>{% endif %}</p>
       </div>
       {% endif %}{% endfor %}

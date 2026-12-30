@@ -56,7 +56,7 @@
     qText.textContent = q.q;
     qMeta.textContent = [q.year, q.topic].filter(Boolean).join(" · ");
     qFeed.textContent = ""; qFeed.className = "qb-feedback"; qNext.style.display = "none";
-    qOpts.innerHTML = "";
+    qOpts.innerHTML = ""; qOpts.classList.remove("locked");
     q.options.forEach(function (opt, i) {
       var b = document.createElement("button");
       b.className = "qb-opt"; b.type = "button";
@@ -78,7 +78,7 @@
     qNext.style.display = qi < pool.length - 1 ? "" : "none";
     if (qi >= pool.length - 1) { qFeed.textContent += "  Quiz complete — " + score + "/" + answered + "."; }
   }
-  qNext && qNext.addEventListener("click", function () { if (qi < pool.length - 1) { qi++; qOpts.classList.remove("locked"); renderQ(); } });
+  qNext && qNext.addEventListener("click", function () { if (qi < pool.length - 1) { qi++; renderQ(); } });
 
   /* ---- DISCUSSION LIST ---- */
   var discList = document.getElementById("qbDiscList");

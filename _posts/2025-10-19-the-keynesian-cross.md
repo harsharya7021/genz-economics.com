@@ -175,7 +175,7 @@ Factoring:
 
 **Y\* = (C0 - C1\*T + I-bar + G-bar) / (1 - C1)**
 
-![Title: Full Consumption Equation - Description: Z = C0 + C1(Y-T) + I + G with MPC](/assets/img/notes/image17.jpg)
+![Full Consumption Equation: Z = C0 + C1(Y-T) + I + G with MPC](/assets/img/notes/image17.jpg){: width="375" height="282" loading="lazy"}
 
 *Figure 2: Whiteboard showing the complete consumption function with MPC notation*
 
@@ -269,7 +269,7 @@ The intersection of the aggregate demand curve and the 45-degree line determines
 > 
 > • The economy moves leftward along the demand curve toward equilibrium
 
-![Title: Keynesian Cross Diagram - Description: Equilibrium derivation and complete Keynesian Cross diagram](/assets/img/notes/image22.jpg)
+![Keynesian Cross Diagram: Equilibrium derivation and complete Keynesian Cross diagram](/assets/img/notes/image22.jpg){: width="375" height="282" loading="lazy"}
 
 *complete equilibrium derivation and the Keynesian Cross diagram*
 
@@ -333,7 +333,7 @@ Professor Tantri notes that unsecured lending in India currently (~4-5 lakh cror
 > 
 > • Potentially important for monetary policy if growth slows
 
-![Title: Session 1 Context Slide - Description: Investment (Part 1): Setup & Scarcity Today](/assets/img/notes/image7.jpg)
+![Session 1 Context Slide: Investment (Part 1): Setup & Scarcity Today](/assets/img/notes/image7.jpg){: width="375" height="282" loading="lazy"}
 
 *Figure 4: Slide from Session 1 on Investment foundations (for structural context)*
 
@@ -415,7 +415,7 @@ The multiplier cycle: Output → Increasing income → Demand creates income →
 
 Equilibrium: Y = (C₀ − C₁T + Ī + Ḡ) / (1 − C₁)
 
-![](/assets/img/notes/image27.jpg)
+![The Keynesian cross: the aggregate demand line meets the 45-degree line at an equilibrium output of 5.](/assets/img/notes/image27.jpg){: width="360" height="355" loading="lazy"}
 
 *Keynesian Cross — Goods Market Equilibrium (Recreated from handwritten notes)*
 
@@ -431,9 +431,9 @@ The Keynesian view is good in the short-term because assumptions (price rigidity
 
 Production/labour efficiency/human capital constraints apply in the longer run
 
-![](/assets/img/notes/image15.jpg)
+![The fiscal multiplier, 1 over (1 minus C1): more government spending raises aggregate demand, then output and income, then consumption, which feeds back into demand.](/assets/img/notes/image15.jpg){: width="360" height="234" loading="lazy"}
 
-*Fiscal Multiplier & Income-Demand Cycle* ![](/assets/img/notes/image18.png)
+*Fiscal Multiplier & Income-Demand Cycle* ![Handwritten class notes on the fiscal multiplier, crowding out and the Keynesian cross.](/assets/img/notes/image18.webp){: width="1440" height="537" loading="lazy"}
 
 ## **What You Can Now Do**
 

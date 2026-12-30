@@ -51,7 +51,7 @@ After one year with unchanged real rate: 54 × (2.04/110) = 1.0 dosa equivalent
 | --------------------------------------------------------------------------------------------------------------------- |
 | The currency of the higher-inflation country depreciates by approximately the inflation differential (10% - 2% = 8%). |
 
-![Title: Exchange Rates - Description: Whiteboard showing exchange rate calculations](/assets/img/notes/image14.jpg)
+![Exchange Rates: Whiteboard showing exchange rate calculations](/assets/img/notes/image14.jpg){: width="452" height="263" loading="lazy"}
 
 Figure 1: Initial setup showing dosa prices and exchange rate
 
@@ -111,7 +111,7 @@ This arbitrage condition ensures the relationship holds:
 
 *Higher yield is offset by currency depreciation*
 
-![Title: India vs US Comparison - Description: Whiteboard showing interest rate calculations and comparison](/assets/img/notes/image2.jpg)
+![India vs US Comparison: Whiteboard showing interest rate calculations and comparison](/assets/img/notes/image2.jpg){: width="452" height="263" loading="lazy"}
 
 Figure 2: India vs US comparison with interest rate calculations
 

@@ -30,22 +30,14 @@
 (function () {
   "use strict";
   var roots = document.querySelectorAll("[data-lecture-gate]");
-  if (!roots.length || !window.GZE_onFirebaseReady) return;
+  if (!roots.length || !window.GZE_auth) return;
+  var auth = window.GZE_auth;
 
   var TOKEN_REFRESH_SKEW_MS = 5 * 60 * 1000; /* re-fetch 5 min before a token expires */
 
-  window.GZE_onFirebaseReady(function () {
-    var base = "https://www.gstatic.com/firebasejs/10.12.2/";
-    Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js")]).then(function (m) {
-      var app = m[0].initializeApp(window.GZE_FIREBASE, "lecture");
-      var auth = m[1].getAuth(app);
-      auth.useDeviceLanguage && auth.useDeviceLanguage();
-      m[1].getRedirectResult(auth).catch(function (err) { console.error("[gze] redirect result:", err && err.code); });
-      Array.prototype.forEach.call(roots, function (root) { wireOne(root, m, auth); });
-    }).catch(function (err) { console.error("[gze] auth module failed to load:", err); });
-  }); /* end GZE_onFirebaseReady */
+  Array.prototype.forEach.call(roots, wireOne);
 
-  function wireOne(root, m, auth) {
+  function wireOne(root) {
     var uid = root.getAttribute("data-stream-id");
     var workerUrl = root.getAttribute("data-token-worker");
     var customerCode = root.getAttribute("data-customer-code");
@@ -98,6 +90,9 @@
     function lockDown() {
       clearTimeout(refreshTimer);
       unlocked = false;
+      /* signing out has to stop the video too, not just cover it */
+      var playing = stage.querySelector(".stream-frame");
+      if (playing) playing.remove();
       root.classList.add("lecture-locked");
       root.classList.remove("lecture-unlocked");
       if (wm) { wm.hidden = true; clearInterval(wm._gzeDrift); }
@@ -107,7 +102,7 @@
       if (fetching) return;
       fetching = true;
       setStatus("Verifying your session…");
-      user.getIdToken().then(function (idToken) {
+      auth.idToken().then(function (idToken) {
         return fetch(workerUrl, {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -139,39 +134,18 @@
       });
     }
 
-    m[1].onAuthStateChanged(auth, function (user) {
-      if (user && window.GZE_emailAllowed && !window.GZE_emailAllowed(user.email)) { m[1].signOut(auth); return; }
+    var signedIn = false;
+    auth.onChange(function (user) {
+      signedIn = !!user;
       if (!user) { lockDown(); setStatus("Sign in with your ISB email to watch this recording."); return; }
-      if (!workerUrl) { setStatus("Video locking isn't fully configured yet — check back shortly.", true); return; }
+      if (!workerUrl) { setStatus("This recording isn't available yet — check back shortly.", true); return; }
       if (!unlocked) unlock(user);
     });
 
     if (btn) btn.addEventListener("click", function () {
-      if (auth.currentUser) return; /* already signed in — onAuthStateChanged above is already unlocking */
-      var provider = new m[1].GoogleAuthProvider();
-      /* no `hd` here — it filters Google's account picker to the exact
-         isb.edu hosted domain, hiding pgp.isb.edu (etc.) alumni accounts.
-         The real gate is GZE_emailAllowed below, which allows *.isb.edu.
-         (site.js dropped hd in 15b2e85; this file was missed.) */
-      provider.setCustomParameters({ prompt: "select_account" });
+      if (signedIn) return; /* already unlocking above */
       setStatus("Opening sign-in…");
-      m[1].signInWithPopup(auth, provider).then(function (res) {
-        if (window.GZE_emailAllowed && !window.GZE_emailAllowed(res.user && res.user.email)) {
-          m[1].signOut(auth);
-          setStatus("This room is ISB-only — please sign in with your @isb.edu email.", true);
-        }
-      }).catch(function (err) {
-        var code = err && err.code || "";
-        console.error("[gze] sign-in failed:", code, err);
-        if (code === "auth/unauthorized-domain") setStatus("Sign-in isn't enabled for this domain yet.", true);
-        else if (code === "auth/operation-not-allowed") setStatus("Google sign-in isn't switched on yet.", true);
-        else if (code === "auth/popup-blocked" || code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-          m[1].signInWithRedirect(auth, provider).catch(function (e2) {
-            console.error("[gze] redirect sign-in failed:", e2 && e2.code);
-            setStatus("Sign-in failed (" + (e2 && e2.code) + ").", true);
-          });
-        } else if (code) setStatus("Sign-in failed (" + code + ").", true);
-      });
+      auth.signIn().then(function (r) { if (!r.ok) setStatus(r.message, true); });
     });
   }
 })();

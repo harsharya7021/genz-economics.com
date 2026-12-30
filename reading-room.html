@@ -50,10 +50,10 @@ description: "Prof. Tantri's reading cabinet — class notes, the articles he se
       <div class="rr-dos" id="rrDos">
         <div><span class="rr-amber">C:\LRC\READING&#95;ROOM&gt;</span> <b>dir</b></div>
         <div>&nbsp;</div>
-        <div><b>THE READING ROOM</b> — an homage to the Stone Age, back when people read things.</div>
+        <div><h1 class="rr-title">THE READING ROOM</h1> — an homage to the Stone Age, back when people read things.</div>
         <div>His class notes, the articles he sent, and the papers. Filed in folders, like it's 1997.</div>
         <div>&nbsp;</div>
-        <div>Open a folder. Drag the windows around. Double-click a file to open the real thing.</div>
+        <div>Open a folder. Drag the windows around. Double-click a file (or tap it) to open the real thing.</div>
         <div>&nbsp;</div>
         <div><span class="rr-amber">C:\LRC\READING&#95;ROOM&gt;</span> <span class="rr-cur"></span></div>
       </div>
@@ -64,7 +64,7 @@ description: "Prof. Tantri's reading cabinet — class notes, the articles he se
   <div class="container">
     <!-- Logged out: the gate -->
     <div class="essay-gate rr-reveal" id="essayGate" style="margin-top:1.4rem">
-      <h3>Sign in with your ISB ID to open the Reading Room</h3>
+      <h2>Sign in with your ISB ID to open the Reading Room</h2>
       <p>The references — everything he has shared to read, with his framing — are licensed ISB material, kept here for the cohort. Sign in once; it stays open. (The book club and his press are open to all.)</p>
       <button type="button" class="btn btn-primary" data-gate-signin>Sign in with ISB ID</button>
     </div>
@@ -171,10 +171,11 @@ description: "Prof. Tantri's reading cabinet — class notes, the articles he se
   function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
   var zTop = 20, openWins = {};
+  var touch = window.matchMedia("(pointer: coarse)").matches;
 
   function openIcons(){
     iconWrap.innerHTML = TREE.map(function(f,i){
-      return '<button class="rr-folder rr-reveal" style="transition-delay:'+(i*90)+'ms" data-i="'+i+'">'+FOLDER_SVG+'<span>'+esc(f.name)+'</span></button>';
+      return '<button type="button" class="rr-folder rr-reveal" style="transition-delay:'+(i*90)+'ms" data-i="'+i+'">'+FOLDER_SVG+'<span>'+esc(f.name)+'</span></button>';
     }).join("");
     Array.prototype.forEach.call(iconWrap.querySelectorAll(".rr-folder"), function(b){
       io.observe(b);
@@ -187,14 +188,17 @@ description: "Prof. Tantri's reading cabinet — class notes, the articles he se
     if (openWins[rootIdx]) { bringToFront(openWins[rootIdx]); return; }
     var win = document.createElement("div");
     win.className = "rr-window";
+    win.setAttribute("role", "region");
+    win.addEventListener("pointerdown", function(){ bringToFront(win); });
     var count = Object.keys(openWins).length;
-    win.style.left = "calc(8% + " + (count * 42) + "px)";
+    win.style.left = desktop.clientWidth < 640 ? "3%" : "calc(8% + " + (count * 42) + "px)";
     win.style.top = (40 + count * 34) + "px";
     desktop.appendChild(win);
     openWins[rootIdx] = win;
     win._stack = [TREE[rootIdx]];
     bringToFront(win);
     renderWindow(win, rootIdx);
+    win.querySelector(".rr-item").focus({ preventScroll: true });
   }
   function bringToFront(win){ win.style.zIndex = ++zTop; }
 
@@ -206,17 +210,23 @@ description: "Prof. Tantri's reading cabinet — class notes, the articles he se
     var grid = kids.map(function(c,i){
       var label = '<span>'+esc(c.name)+'</span>'+(c.meta?'<span class="rr-meta">'+esc(c.meta)+'</span>':'');
       var ico = c.type==="folder" ? FOLDER_SVG : (c.locked ? LOCK_SVG : FILE_SVG);
-      return '<button class="rr-item" data-i="'+i+'" title="'+(c.type==="folder"?"Open folder":(c.locked?"Unpublished — take the course":"Double-click to open"))+'">'+ico+label+'</button>';
+      return '<button type="button" class="rr-item" data-i="'+i+'" title="'+(c.type==="folder"?"Open folder":(c.locked?"Unpublished — take the course":"Double-click to open"))+'">'+ico+label+'</button>';
     }).join("");
+    var hadFocus = win.contains(document.activeElement);
+    win.setAttribute("aria-label", node.name);
     win.innerHTML =
-      '<div class="rr-titlebar"><span class="rr-tb-title">'+esc(node.name)+'</span><button class="rr-tb-btn" data-close aria-label="Close">×</button></div>'+
-      '<div class="rr-toolbar"><button class="rr-back"'+(stack.length>1?"":" disabled")+'>◂ Back</button><span class="rr-crumb">'+esc(crumb)+'</span></div>'+
+      '<div class="rr-titlebar"><span class="rr-tb-title">'+esc(node.name)+'</span><button type="button" class="rr-tb-btn" data-close aria-label="Close">×</button></div>'+
+      '<div class="rr-toolbar"><button type="button" class="rr-back"'+(stack.length>1?"":" disabled")+'>◂ Back</button><span class="rr-crumb">'+esc(crumb)+'</span></div>'+
       '<div class="rr-window-body"><div class="rr-grid">'+grid+'</div></div>'+
-      '<div class="rr-statusbar"><span>'+kids.length+' object(s)</span><span>double-click opens the real thing</span></div>';
+      '<div class="rr-statusbar"><span>'+kids.length+' object(s)</span><span data-hint>'+(touch?"tap":"double-click")+' opens the real thing</span></div>';
+    /* going into a folder redraws the window; keep the keyboard where it was */
+    if (hadFocus) (win.querySelector(".rr-item") || win.querySelector("[data-close]")).focus({ preventScroll: true });
 
-    win.querySelector("[data-close]").addEventListener("click", function(){ win.remove(); delete openWins[rootIdx]; });
+    win.querySelector("[data-close]").addEventListener("click", function(){
+      win.remove(); delete openWins[rootIdx];
+      iconWrap.querySelector('[data-i="'+rootIdx+'"]').focus({ preventScroll: true });
+    });
     win.querySelector(".rr-back").addEventListener("click", function(){ if(stack.length>1){ stack.pop(); renderWindow(win, rootIdx); } });
-    win.addEventListener("pointerdown", function(){ bringToFront(win); });
 
     /* drag by the titlebar */
     var bar = win.querySelector(".rr-titlebar");
@@ -240,19 +250,24 @@ description: "Prof. Tantri's reading cabinet — class notes, the articles he se
       document.addEventListener("pointerup", up);
     });
 
-    /* items: single click selects, folders open in place, files open on double-click */
+    /* folders open in place. Files: a mouse selects on click and opens on
+       double-click, like 1997; a finger or the Enter key opens straight away. */
     Array.prototype.forEach.call(win.querySelectorAll(".rr-item"), function(b){
-      var c = kids[+b.getAttribute("data-i")];
-      b.addEventListener("click", function(){
+      var c = kids[+b.getAttribute("data-i")], pointer = "";
+      function openFile(){
+        if (c.url) { window.open(c.url, "_blank", "noopener"); return; }
+        if (!c.locked) { window.open("https://www.google.com/search?q=" + encodeURIComponent(c.name), "_blank", "noopener"); return; }
+        b.classList.remove("rr-shake"); void b.offsetWidth; b.classList.add("rr-shake");
+        win.querySelector("[data-hint]").textContent = "Unpublished — take the course";
+      }
+      b.addEventListener("pointerdown", function(e){ pointer = e.pointerType; });
+      b.addEventListener("click", function(e){
         win.querySelectorAll(".rr-item.is-sel").forEach(function(x){ x.classList.remove("is-sel"); });
         b.classList.add("is-sel");
         if (c.type === "folder") { stack.push(c); renderWindow(win, rootIdx); }
+        else if (e.detail === 0 || pointer === "touch" || pointer === "pen") openFile();
       });
-      if (c.type !== "folder") b.addEventListener("dblclick", function(){
-        if (c.url) { window.open(c.url, "_blank", "noopener"); }
-        else if (c.locked) { b.classList.remove("rr-shake"); void b.offsetWidth; b.classList.add("rr-shake"); }
-        else { window.open("https://www.google.com/search?q=" + encodeURIComponent(c.name), "_blank", "noopener"); }
-      });
+      if (c.type !== "folder") b.addEventListener("dblclick", function(){ if (pointer === "mouse") openFile(); });
     });
   }
 

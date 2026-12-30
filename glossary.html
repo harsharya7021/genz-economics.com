@@ -11,14 +11,14 @@ description: "REER, repo rate, crowding out, evergreening, FCNR(B) — India's m
 </div></section>
 <section class="gloss-wrap"><div class="container">
   <div class="gloss-controls">
-    <div class="search-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input id="glossarySearch" type="search" placeholder="Search terms — repo rate, REER, multiplier…" autocomplete="off"></div>
+    <div class="search-box"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg><input id="glossarySearch" type="search" aria-label="Search the glossary" placeholder="Search terms — repo rate, REER, multiplier…" autocomplete="off"></div>
     {% assign cats = site.data.glossary | map: 'cat' | uniq | sort %}
     <div class="filter-chips" id="glossaryCats"><button type="button" data-cat="all" aria-pressed="true">All</button>{% for c in cats %}<button type="button" data-cat="{{ c }}" aria-pressed="false">{{ c }}</button>{% endfor %}</div>
   </div>
   <div class="gloss-grid" id="glossaryList">
     {% for g in site.data.glossary %}
     <article class="gloss-card" data-term data-cat="{{ g.cat }}" data-search="{{ g.term | append: ' ' | append: g.def | append: ' ' | append: g.cat | downcase | strip_html | escape }}">
-      <span class="cat">{{ g.cat }}</span><h3>{{ g.term }}</h3><p>{{ g.def }}</p>
+      <span class="cat">{{ g.cat }}</span><h2>{{ g.term }}</h2><p>{{ g.def }}</p>
     </article>
     {% endfor %}
   </div>

@@ -341,27 +341,6 @@
     win.addEventListener("input", draw); draw();
   })();
 
-  /* ── M11b: The EPS illusion — buyback (payout chapter) ── */
-  (function () {
-    var root = document.getElementById("w-buyback"); if (!root) return;
-    var bb = root.querySelector("[data-bb]");
-    var lbl = root.querySelector("[data-bb-label]"), eps = root.querySelector("[data-eps]"), pe = root.querySelector("[data-pe]"), note = root.querySelector("[data-bb-note]");
-    var EARN = 1000, SHARES = 100, PRICE = 150, YIELD = 0.06;
-    function draw() {
-      var spent = +bb.value;
-      var ne = EARN - YIELD * spent;
-      var ns = SHARES - spent / PRICE;
-      var e = ne / ns;
-      lbl.textContent = spent === 0 ? "Rs 0 cr — no buyback" : "Rs " + inr(spent) + " cr";
-      eps.textContent = "Rs " + f2(e);
-      pe.textContent = "P/E at Rs 150: " + f1(150 / e) + "×";
-      note.textContent = spent === 0
-        ? "No buyback: EPS Rs 10.00, earnings Rs 1,000 cr, 100 cr shares. The baseline the party trick needs you to forget."
-        : "EPS is up to Rs " + f2(e) + " — while total earnings FELL to Rs " + inr(ne) + " cr (the spare cash was earning its 6% too). The denominator shrank faster than the numerator. Same company, fewer slices. Whether the remaining owners gained depends entirely on whether Rs 150 was cheap. Check the price before you applaud.";
-    }
-    bb.addEventListener("input", draw); draw();
-  })();
-
   /* ── M12: The assumption artifact — his L&T close (Session 10) ── */
   (function () {
     var root = document.getElementById("w-lnt"); if (!root) return;

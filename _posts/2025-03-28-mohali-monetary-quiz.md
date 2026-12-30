@@ -15,7 +15,7 @@ series: tantri-files
 description: "Tantri sent the answer key into the group the day after the exam — partly because he was proud of it, partly because Mohali had performed well and he…"
 ---
 
-*From **The Tantri Files** — verbatim writing from Prof. Tantri's WhatsApp messages, with his blessing. The Mohali March 2025 INFS final ran heavier on operational plumbing than the [Hyderabad final the next year](/2026/03/tantri-s-exam-history-laced-macro-questions/). Here are the questions Tantri walked the group through, with his answer keys.*
+*From **The Tantri Files** — verbatim writing from Prof. Tantri's WhatsApp messages, with his blessing. The Mohali March 2025 INFS final ran heavier on operational plumbing than the [Hyderabad final the next year](/2026/03/tantri-exam-history-laced-macro/). Here are the questions Tantri walked the group through, with his answer keys.*
 
 ---
 
@@ -255,4 +255,4 @@ In a *rational expectations* world, a supply shock is understood to be one-off a
 
 These are selected questions from Tantri's INFS final at the Mohali campus, March 2025, with his own explanations. Reproduced verbatim from messages he sent into the INFS Co25 WhatsApp group on March 28–29, 2025; sub-headings, light contextual prose, and a few clarifying expansions of his terse answer notes are editorial. Student-facing items like the Bajaj-Allianz follow-up question, which referenced specific in-class discussions, have been omitted.
 
-Pair this with the [Hyderabad March 2026 exam](/2026/03/tantri-s-exam-history-laced-macro-questions/) — same instructor, much heavier on history and pop-culture vignettes that year.
+Pair this with the [Hyderabad March 2026 exam](/2026/03/tantri-exam-history-laced-macro/) — same instructor, much heavier on history and pop-culture vignettes that year.

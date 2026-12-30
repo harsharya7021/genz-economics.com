@@ -19,7 +19,7 @@ Two ideas carry this session: the interest rate that matters is the real one, an
 
 This session begins by revisiting the fundamental aggregate demand equation that forms the foundation of Keynesian macroeconomic analysis. Understanding this model is essential for analysing how consumption, investment, and government spending interact to determine income equilibrium in the short run.
 
-![Title: Aggregate Demand Equation - Description: Screenshot showing Z = c0 + c1(y-t) + I + G](/assets/img/notes/image25.jpg)
+![Aggregate Demand Equation: Screenshot showing Z = c0 + c1(y-t) + I + G](/assets/img/notes/image25.jpg){: width="375" height="282" loading="lazy"}
 
 ## **The Aggregate Demand Equation**
 
@@ -245,7 +245,7 @@ Imagine an equilibrium at income = 100, interest rate = 3%, money held = 10 rupe
 
 **Solution:** Interest rates must INCREASE. The higher rate compensates for the inconvenience of holding less cash relative to income needs. Only with higher interest will people accept a lower cash-to-income ratio.
 
-![Title: Money Demand Equation - Description: Screenshot showing M = $Y × L(I) and money demand chart](/assets/img/notes/image3.jpg)
+![Money Demand Equation: Screenshot showing M = $Y × L(I) and money demand chart](/assets/img/notes/image3.jpg){: width="375" height="282" loading="lazy"}
 
 *Money demand equation with relationship to income and interest rates*
 
@@ -273,11 +273,11 @@ When plotted on a graph with interest rate on the vertical axis and money quanti
 
 When income increases, the entire money demand curve shifts to the right. At any given interest rate, people now want more money because they have higher income and more transactions to conduct.
 
-![Title: Income/Money Demand Relationship - Description: Screenshot showing income/money demand relationship and graph](/assets/img/notes/image9.jpg)
+![Income/Money Demand Relationship: Screenshot showing income/money demand relationship and graph](/assets/img/notes/image9.jpg){: width="375" height="282" loading="lazy"}
 
 *Relationship between income and money demand with graphical representation*
 
-![Title: Money Demand Curves - Description: Screenshot showing handwritten money demand curves with annotations](/assets/img/notes/image30.jpg)
+![Money Demand Curves: Screenshot showing handwritten money demand curves with annotations](/assets/img/notes/image30.jpg){: width="375" height="282" loading="lazy"}
 
 *money demand curves showing shifts with income changes*
 
@@ -396,7 +396,7 @@ A central bank targeting the interest rate must maintain credibility that it wil
 > 
 > • Understanding the monetary policy transmission mechanism and its limitations
 
-![](/assets/img/notes/image16.png)
+![Handwritten class notes on the fiscal multiplier, real and nominal rates, liquidity preference and how the RBI steadies the interest rate.](/assets/img/notes/image16.webp){: width="1440" height="570" loading="lazy"}
 
 ## **What You Can Now Do**
 

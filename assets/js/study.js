@@ -36,7 +36,7 @@
   var all = [];
   decks.forEach(function (d) { (d.cards || []).forEach(function (c) { all.push({ id: cid(d.deck, c.q), deck: d.deck, q: c.q, a: c.a }); }); });
 
-  var states = load(), activeDeck = "all", queue = [], pos = 0, reviewed = 0, flipped = false;
+  var states = load(), activeDeck = "all", queue = [], pos = 0, reviewed = 0, flipped = false, replay = false;
   var qEl = document.getElementById("fcQ"), aEl = document.getElementById("fcA"),
       showBtn = document.getElementById("fcShow"), grades = document.getElementById("fcGrades"),
       countEl = document.getElementById("fcCount"), deckChips = document.getElementById("fcDecks"),
@@ -44,8 +44,10 @@
       deckLabel = document.getElementById("fcDeckLabel");
 
   function pool() { return activeDeck === "all" ? all : all.filter(function (c) { return c.deck === activeDeck; }); }
-  function build() {
-    queue = queueDue(states, pool()); pos = 0; reviewed = 0; flipped = false;
+  function build(everything) {
+    /* "Study all again" takes the whole deck; otherwise only what is due */
+    replay = everything === true;
+    queue = replay ? pool().slice() : queueDue(states, pool()); pos = 0; reviewed = 0; flipped = false;
     if (!queue.length) { showDone(); } else { render(); }
   }
   function showDone() {
@@ -56,17 +58,24 @@
     if (countEl) countEl.textContent = "All caught up";
   }
   function render() {
+    var onGrades = grades && grades.contains(document.activeElement);
     if (empty) empty.style.display = "none";
     if (stage) stage.style.display = "";
     var c = queue[pos]; if (!c) return showDone();
     flipped = false;
     qEl.textContent = c.q; aEl.textContent = c.a;
     aEl.classList.remove("show"); if (showBtn) { showBtn.style.display = ""; }
+    if (onGrades && showBtn) showBtn.focus(); /* the grade buttons are about to vanish */
     if (grades) grades.style.display = "none";
     if (deckLabel) deckLabel.textContent = c.deck;
-    if (countEl) countEl.textContent = (pos + 1) + " of " + queue.length + " due";
+    if (countEl) countEl.textContent = (pos + 1) + " of " + queue.length + (replay ? "" : " due");
   }
-  function reveal() { flipped = true; aEl.classList.add("show"); if (showBtn) showBtn.style.display = "none"; if (grades) grades.style.display = "flex"; }
+  function reveal() {
+    var hadFocus = showBtn && document.activeElement === showBtn;
+    flipped = true; aEl.classList.add("show");
+    if (grades) { grades.style.display = "flex"; if (hadFocus) grades.querySelector("button").focus(); }
+    if (showBtn) showBtn.style.display = "none";
+  }
   function grade(g) {
     var c = queue[pos]; if (!c) return;
     states[c.id] = schedule(states[c.id], g); save(states); reviewed++;
@@ -79,6 +88,8 @@
   if (grades) grades.querySelectorAll("[data-grade]").forEach(function (b) { b.addEventListener("click", function () { grade(b.getAttribute("data-grade")); }); });
   document.addEventListener("keydown", function (e) {
     if (!stage || stage.style.display === "none") return;
+    /* Space belongs to whatever button, link or field has the focus */
+    if (e.key === " " && e.target.closest && e.target.closest("a, button, input, select, textarea, summary")) return;
     if (e.key === " " && !flipped) { e.preventDefault(); reveal(); }
     else if (flipped && /^[1-4]$/.test(e.key)) { grade(["again", "hard", "good", "easy"][+e.key - 1]); }
   });
@@ -93,6 +104,6 @@
     });
   }
   var restart = document.getElementById("fcRestart");
-  restart && restart.addEventListener("click", build);
+  restart && restart.addEventListener("click", function () { build(true); });
   build();
 })();
