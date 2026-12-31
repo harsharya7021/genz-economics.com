@@ -161,7 +161,7 @@
 .epi-ros .rosette.is-drawn { opacity: .85; }
 .epi-ros b { grid-area: 1 / 1; font: 500 1.15rem/1 var(--serif); color: var(--plate-ink); }
 
-@media (max-width: 520px) { .epi-badge .bt { display: none; } }
+@media (max-width: 520px) { .epi-badge .bt { display: none; } .epi:has(.locked) .epi-ros { grid-row: span 2; } .epi-side:has(.locked) { grid-column: 2; text-align: left; margin-top: -.85rem; } }
 
 /* ── Page not found ── */
 .lost-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
