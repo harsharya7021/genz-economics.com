@@ -4,6 +4,7 @@ title: "Which Run Are You In?"
 dek: "Will a big pay rise for government employees make the economy grow? That depends on who pays for it, the professor says, and on how far ahead you look. This class is about the three ways of looking: the short run, the medium run and the long run."
 date: 2026-12-27
 session: 23
+stream_id: 9bb045b5bade5d258bef47441ffc2b5f
 tags: [short-run, keynesian-cross, fiscal-policy, inflation, china]
 excerpt_override: "Session 23 — short run, medium run and long run, told apart by what is allowed to move. Then next year's government pay rise put through all three, a hundred cars, and why saving can look useless. Two models, and our fact-checks in boxes of their own."
 authors:

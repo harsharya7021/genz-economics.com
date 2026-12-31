@@ -4,6 +4,7 @@ title: "What India's Growth Is Made Of"
 dek: "India grows at about 6% a year, and most of that is new capital. That part looks safe for another ten years, the professor says. What is missing is productivity, and without it he doesn't see India growing at 9% for a generation, as China did."
 date: 2026-11-28
 session: 22
+stream_id: e56fb514af4b0957f232e2d1353b67b1
 tags: [growth, productivity, investment, fdi, india]
 excerpt_override: "Session 22 — growth taken apart into four pieces, with India beside China, Korea and Japan in their best years. Why 6% looks safe, why 9% doesn't, and what he would ask of companies in return for protection. Two models, and our fact-checks in boxes of their own."
 authors:
