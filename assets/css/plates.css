@@ -1,0 +1,216 @@
+/* ─────────────────────────────────────────────────────────────
+   Plates — engraved pictures on guilloché rosettes.
+   One ink for the engraving, a pale three-colour under-print for the
+   rosette, as on a banknote. Colours change with the theme here; the
+   picture files never do.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --plate-ink: #14207A;
+  --plate-paper: #FFFFFF;
+  --ros-1: #2FB79D; --ros-2: #86C59A; --ros-3: #E2AE2E;
+  --ros-alpha: .56; --lathe-alpha: .92;
+}
+[data-theme="dark"] {
+  --plate-ink: #DDE5FF;
+  --plate-paper: #141C23;
+  --ros-1: #6FE3CD; --ros-2: #9FD9A6; --ros-3: #FFD866;
+  --ros-alpha: .46; --lathe-alpha: .72;
+}
+
+.plate { position: relative; display: block; --tilt: 30%; }
+.rosette {
+  display: block; aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(115deg, var(--ros-1) calc(var(--tilt, 30%) - 40%), var(--ros-2) var(--tilt, 30%), var(--ros-3) calc(var(--tilt, 30%) + 55%));
+  -webkit-mask: center / 100% 100% no-repeat; mask: center / 100% 100% no-repeat;
+  opacity: 0; transition: opacity .7s ease, --tilt .4s linear;
+}
+.rosette.is-drawn { opacity: var(--ros-alpha); }
+.plate-obj { position: absolute; display: block; overflow: visible; }
+
+/* ── An engraving printed once, when it is first seen (plates.js): the ink goes
+   on from the top down, and stays. Nothing turns, opens or spins. ── */
+@property --cut { syntax: "<percentage>"; inherits: true; initial-value: 112%; }
+.plate.to-print .plate-obj { opacity: 0; }
+.plate.is-live .plate-obj { -webkit-mask: linear-gradient(to bottom, #000 calc(var(--cut) - 12%), transparent var(--cut)); mask: linear-gradient(to bottom, #000 calc(var(--cut) - 12%), transparent var(--cut)); animation: plate-cut 1.5s .2s cubic-bezier(.4,.1,.3,1) both; }
+@keyframes plate-cut { from { --cut: 0%; } to { --cut: 112%; } }
+
+/* ── The border strip: lathe-work, one repeat drawn by formula. Things stand on it. ── */
+.lathe { display: block; height: 16px; background: linear-gradient(90deg, var(--ros-1), var(--ros-2) 45%, var(--ros-3)); opacity: var(--lathe-alpha);
+  -webkit-mask: url("../img/plates/lathe.svg") 0 50% / auto 100% repeat-x; mask: url("../img/plates/lathe.svg") 0 50% / auto 100% repeat-x; }
+
+/* ── Homepage: two rows on one grid ──
+   words      | the professor on his strip, level with the last line of the lede
+   the onion  | this week's question                                              */
+.masthead { padding: 3rem 0 0; overflow-x: clip; }
+.mast-display { font-size: clamp(2.7rem, 5.63vw, 4.5rem); }
+.duo-grid { grid-template-columns: minmax(0, 1fr) min(560px, 47.5%); gap: 2.1rem 2.75rem; align-items: end; }
+.duo-words { padding-top: .9rem; }
+.duo-words .mast-lede { margin-bottom: 0; font-size: clamp(1.05rem, 1.5625vw, 1.25rem); }
+.open-stage { position: relative; aspect-ratio: 560 / 462; container-type: inline-size; }
+.open-stage > .rosette { position: absolute; left: 0; bottom: 0; width: 79%; }
+/* his drawing has empty margins: 23% on the left, 12% on the right */
+.stage-prof { position: absolute; right: -14%; bottom: 0; height: 97%; aspect-ratio: 1264 / 848; pointer-events: none; }
+.note-ink, .note-paper { position: absolute; inset: 0; }
+.note-paper { background: var(--plate-paper); -webkit-mask: url("../img/hero/prof-paper.webp") center / 100% 100% no-repeat; mask: url("../img/hero/prof-paper.webp") center / 100% 100% no-repeat; }
+.note-ink { background: var(--plate-ink); -webkit-mask: url("../img/hero/prof-ink.webp") center / 100% 100% no-repeat; mask: url("../img/hero/prof-ink.webp") center / 100% 100% no-repeat; }
+.duo-prof > .lathe { position: relative; margin-top: -3px; -webkit-mask-repeat: round; mask-repeat: round; }
+
+.duo-onion { display: flex; align-items: flex-start; gap: 2.2rem; align-self: start; }
+.mast-onion { flex: none; margin-left: -6px; }
+.mast-onion .plate-obj { position: static; height: clamp(168px, 16.2vw, 232px); width: auto; }
+.mast-line { margin: 0; }
+.mast-line blockquote { margin: .15rem 0 .55rem; padding: 0; border: 0; font: 400 1.5rem/1.28 var(--serif); letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
+.mast-line blockquote::before { content: "“"; } .mast-line blockquote::after { content: "”"; }
+.mast-line figcaption { margin: 0; }
+
+.note-text { align-self: start; }
+.pb-q { font: 400 1.5rem/1.28 var(--serif); letter-spacing: -.005em; margin: .15rem 0 .55rem; text-wrap: balance; }
+.pb-cta, .mast-line figcaption a { font: 600 .95rem/1.5 var(--sans); color: var(--accent); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+.mast-line figcaption a { font-weight: 500; }
+
+/* ── Discussions: the lecture hall, one name card lit ── */
+.hall-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 3.4rem; align-items: end; }
+.hall-ink { position: relative; display: block; aspect-ratio: 2; margin-bottom: -4px; }
+.hall-ink::after { content: ""; position: absolute; inset: 0; background: var(--plate-ink); -webkit-mask: url("../img/hero/hall-ink.webp") center / 100% 100% no-repeat; mask: url("../img/hero/hall-ink.webp") center / 100% 100% no-repeat; }
+.hall-ink i { position: absolute; left: 47.2%; top: 46.3%; width: 5.7%; height: 4.2%; background: var(--gold); box-shadow: 0 0 26px 10px color-mix(in srgb, var(--gold) 45%, transparent); }
+@media (max-width: 900px) { .hall-row { grid-template-columns: 1fr; gap: 1.6rem; } .hall { max-width: 440px; } }
+
+/* ── The shelf: every class as one engraved object ── */
+.course-shelf { padding: 4.4rem 0 0; }
+.cs-head { display: flex; align-items: baseline; gap: 1.3rem; margin-bottom: 1.4rem; }
+.cs-head h2 { font: 400 1.9rem/1.2 var(--serif); letter-spacing: -.01em; margin: 0; }
+.cs-head a { font: 500 .95rem var(--sans); color: var(--accent); text-underline-offset: 4px; text-decoration-color: var(--rule); }
+.cs-btns { margin-left: auto; align-self: center; display: flex; gap: .45rem; }
+.cs-btns button { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--accent); cursor: pointer; transition: border-color .15s, opacity .15s; }
+.cs-btns button:hover { border-color: currentColor; } .cs-btns button:disabled { opacity: .35; cursor: default; border-color: var(--rule); }
+.cs-btns svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cs-scroll { --edge: max(4vw, calc((100vw - var(--max)) / 2)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: var(--edge); overscroll-behavior-x: contain; }
+.cs-scroll::-webkit-scrollbar { display: none; }
+.cs-row { --art: 196px; position: relative; display: flex; gap: 3.1rem; width: max-content; min-width: 100%; margin: 0; padding: 0 var(--edge); list-style: none; box-sizing: border-box; }
+.cs-row::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--art) - 3px); height: 18px; background: linear-gradient(90deg, var(--ros-1), var(--ros-2), var(--ros-3)) 0 0 / 1600px 100%; opacity: var(--lathe-alpha);
+  -webkit-mask: url("../img/plates/lathe.svg") 0 50% / auto 100% repeat-x; mask: url("../img/plates/lathe.svg") 0 50% / auto 100% repeat-x; }
+.cs-row li { scroll-snap-align: start; }
+.cs-row a { display: block; min-width: 150px; color: var(--ink); text-decoration: none; }
+.cs-art { height: var(--art); display: flex; align-items: flex-end; }
+.cs-art .plate-obj { position: relative; z-index: 1; }
+.cs-art .rosette { position: absolute; left: 50%; top: 50%; width: 236px; translate: -50% -50%; scale: .86; transition: opacity .35s ease, scale .5s cubic-bezier(.2,.7,.3,1); }
+.cs-art .rosette, .cs-art .rosette.is-drawn { opacity: 0; }
+.cs-row a:hover .rosette.is-drawn, .cs-row a:focus-visible .rosette.is-drawn { opacity: var(--ros-alpha); scale: 1; }
+.cs-n { display: block; margin-top: 26px; font: 400 1.5rem/1 var(--serif); color: var(--plate-ink); }
+.cs-t { display: block; margin-top: .45rem; max-width: 172px; font: 400 .94rem/1.4 var(--sans); color: var(--ink-soft); }
+.cs-row a:hover .cs-t { color: var(--ink); }
+.almanac { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.2rem 3.4rem; margin-top: 4.2rem; padding-bottom: 4.6rem; }
+.almanac h2 { font: 400 1.25rem/1.35 var(--serif); color: var(--ink-soft); margin: 0; }
+.almanac p { font: 400 1.02rem/1.62 var(--sans); color: var(--ink-soft); margin: 0; max-width: 70ch; }
+.almanac .al-title { font: 400 1.5rem/1.28 var(--serif); color: var(--ink); margin-bottom: .45rem; }
+
+@media (max-width: 760px) {
+  /* one column: headline, the professor, the words, the onion, the question */
+  .duo-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .duo-words { display: contents; }
+  .mast-display { order: 1; } .duo-prof { order: 2; margin-top: .5rem; } .mast-lede { order: 3; margin-top: 1.5rem; } .duo-onion { order: 4; margin-top: 2rem; } .note-text { order: 5; margin-top: 2.2rem; }
+}
+@media (max-width: 620px) {
+  .masthead { padding-top: 2rem; }
+  .pb-q, .mast-line blockquote, .almanac .al-title { font-size: 1.32rem; }
+  .course-shelf { padding-top: 3rem; }
+  .cs-btns { display: none; }
+  .cs-head { justify-content: space-between; } .cs-head h2 { font-size: 1.6rem; }
+  .cs-row { --art: 172px; gap: 2.2rem; } .cs-art .plate-obj { zoom: .88; }
+  .almanac { grid-template-columns: 1fr; margin-top: 2.8rem; padding-bottom: 3rem; gap: .5rem; }
+}
+
+/* the invitation to his exam, in the sign-in band */
+.cta-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 330px); gap: 4rem; align-items: center; }
+.paper-invite { display: block; text-align: center; text-decoration: none; color: var(--ink); }
+.paper-invite .plate { max-width: 280px; margin: 0 auto 1rem; }
+.paper-invite .plate-obj { height: 62%; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.paper-invite .pi-title { display: block; font: 400 1.5rem/1.25 var(--serif); color: var(--accent); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+.paper-invite:hover .pi-title { text-decoration-color: currentColor; }
+.paper-invite .pi-text { display: block; font: 400 .98rem/1.5 var(--sans); color: var(--ink-soft); margin: .45rem auto 0; max-width: 30ch; }
+@media (max-width: 860px) { .cta-grid { grid-template-columns: 1fr; gap: 2.6rem; } }
+
+/* ── Covers on the note cards: the engraving on plain paper, over the strip ── */
+.plate-cover { overflow: hidden; }
+.plate-cover .plate-obj { left: 50%; top: calc(50% - 6px); transform: translate(-50%, -50%); max-width: 74%; }
+.plate-cover .lathe { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; }
+.post-card .plate-cover { margin: -1.25rem -1.35rem 1.15rem; }
+.learn-card .plate-cover { display: block; margin: -1.3rem -1.35rem .7rem; }
+.learn-grid { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.post-card .plate-cover, .learn-card .plate-cover { height: 236px; background: var(--surface); border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; --plate-paper: var(--surface); }
+/* With a picture above it, the text can be shorter: four lines and three tags. */
+.plate-cover ~ .post-dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.plate-cover ~ .chips li:nth-child(n+4) { display: none; }
+/* The plate makes a card taller, so the folded feed shows one full row and the top of the next. */
+.feed-collapse.collapsed { max-height: 41rem; }
+@media (max-width: 720px) { .feed-collapse.collapsed { max-height: 46rem; } }
+
+/* ── A note opens with its engraving beside the title ── */
+.plate-lead { width: 230px; aspect-ratio: 1; margin: 0 0 1.6rem; }
+.plate-lead .rosette { width: 100%; }
+.plate-lead .plate-obj { left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 78%; max-width: 78%; }
+@media (min-width: 1240px) {
+  .post-header.has-plate { width: calc(100% + 270px); display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 2.6rem; }
+  .post-header.has-plate > * { grid-column: 1; }
+  .post-header.has-plate > .plate-lead { grid-column: 2; grid-row: 1 / span 5; align-self: center; width: 330px; margin: 0; }
+}
+
+/* ── The session list: number inside its own rosette ── */
+.epi-ros { position: relative; display: grid; place-items: center; width: 64px; height: 64px; }
+.epi-ros .rosette { grid-area: 1 / 1; width: 64px; }
+.epi-ros .rosette.is-drawn { opacity: .85; }
+.epi-ros b { grid-area: 1 / 1; font: 500 1.15rem/1 var(--serif); color: var(--plate-ink); }
+
+@media (max-width: 520px) { .epi-badge .bt { display: none; } }
+
+/* ── Page not found ── */
+.lost-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
+.plate-lost { max-width: 420px; justify-self: center; width: 100%; }
+.plate-lost .plate-obj { height: 74%; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+@media (max-width: 820px) { .lost-grid { grid-template-columns: 1fr; } .plate-lost { max-width: 300px; } }
+
+/* In a short window the floating share buttons would land on the contents list, so they stay in a row under the tags. */
+@media (min-width: 1181px) and (max-height: 860px) {
+  .share-rail, .share-rail.rail-hide { position: static; flex-direction: row; margin: 0 0 1.6rem; opacity: 1; transform: none; pointer-events: auto; }
+  .share-rail-label { writing-mode: initial; transform: none; margin: 0; letter-spacing: 0; }
+}
+
+/* Titles break evenly; a model's result sits clear of its bars. */
+.post-title-display { text-wrap: balance; }
+.widget .w-big { margin-top: 1.05rem; line-height: 1.2; }
+
+/* The dosa counter (Session 8). The dosa is cut on a canvas by dosa-counter.js. */
+#all, .dc { scroll-margin-top: 84px; }
+.dc .w-toggle { display: flex; flex-wrap: wrap; margin-bottom: 1rem; }
+.dc-stage { position: relative; height: 250px; margin: 0 -1.5rem; overflow: hidden; border-block: 1px solid var(--rule); display: grid; place-items: center; }
+.dc-stage .rosette { position: absolute; left: 50%; top: 50%; width: 620px; aspect-ratio: 1; translate: -50% -50%; opacity: .5; }
+.dc-stage canvas { position: relative; width: calc(100% - 3rem); height: 210px; }
+.dc:not(.is-live) .dc-stage, .dc:not(.is-live) .w-row, .dc:not(.is-live) .dc-sets, .dc:not(.is-live) .w-toggle { display: none; }
+.dc .w-big { margin: 1.1rem 0 .1rem; line-height: 1.2; }
+.dc p.w-note { margin: .35rem 0 0; }
+.dc p.dc-said { font-family: var(--serif); font-size: 1.08rem; line-height: 1.5; margin: .9rem 0 0; }
+.dc-said span { display: block; font: 400 .84rem/1.5 var(--sans); color: var(--ink-soft); }
+.dc .w-row { margin: .5rem 0; }
+.dc [data-why] + .w-row { margin-top: 1.1rem; }
+.dc p.w-note[data-rer] { margin-top: 1.2rem; }
+.dc-sets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.dc-sets button { font: 600 .84rem/1.3 var(--sans); color: var(--accent-ink, var(--accent)); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: .5rem .95rem; min-height: 40px; cursor: pointer; }
+.dc-sets button[aria-pressed="true"] { border-color: currentColor; }
+.dc button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) { .dc-stage { height: 210px; } .dc-stage canvas { height: 176px; } .dc-stage .rosette { width: 460px; } .dc .w-toggle button { flex: 1 1 100%; min-height: 42px; } .dc .w-row { display: grid; grid-template-columns: 1fr auto; gap: 0 .9rem; margin: .55rem 0; } .dc .w-row output { min-width: 0; } .dc .w-row input { grid-area: 2 / 1 / 3 / 3; height: 32px; margin: 0; } }
+
+/* ── Quiet labels ──
+   The small headings were all set in spaced capitals, in the typewriter face.
+   They are plain words in the text face now. The machines, the newspaper page
+   and the charts keep theirs: there it is a costume or a readout. */
+.eyebrow, .feed-link, .post-meta, .byline-by, .share-rail-label, .post-body h4, .post-nav-eyebrow, .cc-kicker, .toc-title, .stat .k, .stat .sub,
+.shelf-head .hint, .fc-deck-label, .qb-filters label, .qb-meta, .qb-disc-meta, .ponder-card .upsc-meta, .gloss-card .cat, .essay-kicker, .widget .w-head,
+.w-table th, .post-body thead th, .lookup-pop .lp-cat, .wa-aside .wa-meta, .essay-fig figcaption, .foreword .wa-meta, .cal-rule-day, .club-quote cite, .book-cat,
+.bank-count, .bank-month-head, .stat-label, .pb-label, .stage-label, .signal-num, .cal-month-label, .pol-label, .pol-cell .k, .ednote .ed-meta {
+  font-family: var(--sans); font-weight: 500; font-size: .9rem; letter-spacing: 0; text-transform: none;
+}
+.evt-chip strong, .soon-pill, .cal-m, .cal-cat, .lib-type, .bank-topic-tag, .epi-badge, .chips li, .ab-meta .tag-empty { font-family: var(--sans); font-weight: 500; font-size: .78rem; letter-spacing: 0; text-transform: none; }
+.post-header .eyebrow { font-weight: 500; font-size: .98rem; }
+.pb-label { color: var(--ink-soft); margin: 0; }
+.share-rail-label, .byline-by { font-size: .84rem; }
+.w-table th, .post-body thead th { font-weight: 600; font-size: .84rem; }

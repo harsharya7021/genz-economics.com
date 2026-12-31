@@ -1,46 +1,70 @@
 ---
 layout: default
-title: "Mock exam — the professor's questions"
+title: "The professor's paper: sixteen exam questions, with his answers"
 permalink: /mock-exam/
-description: "The question series Prof. Tantri posted to the group — attempt first, then reveal his answer and reasoning."
+description: "Sixteen questions Prof. Tantri wrote for his March 2026 exam, with the answers and reasons he sent the class. Rothschild, the Incas, Soros, and a pound of flesh."
 ---
-<section class="page-hero"><div class="container">
-  <h1>The professor's mock exam</h1>
-  <p class="lede" style="max-width:70ch">Questions he posted to the group in March 2026 — Rothschild, the Incas, Soros, MSS, Operation Twist. Attempt each before revealing; his answer and reasoning follow, verbatim. Sign in to write your attempt down — you forget otherwise.</p>
-</div></section>
-<section class="container" style="max-width:820px;padding-bottom:4rem">
-  <div id="mockList"></div>
+{%- comment -%}
+  The questions are in _data/mock-exam.yml. All of them are written into the
+  page, so they can be read and searched without JavaScript; exam.js then deals
+  them one at a time, marks them, and fills in the certificate.
+{%- endcomment -%}
+{% assign paper = site.data['mock-exam'] %}
+{% assign letters = "A,B,C,D" | split: "," %}
+<link rel="stylesheet" href="{{ '/assets/css/exam.css' | relative_url }}">
+<section class="container ex" id="exam">
+
+  <div class="ex-cover">
+    <div class="plate ex-plate" data-engrave aria-hidden="true">{% include plate.html obj="bell" petals=paper.size %}</div>
+    <div>
+      <h1 class="display">The professor's paper</h1>
+      <p class="lede">Prof. Tantri wrote these {{ paper.size }} questions for his March 2026 exam, then sent the class his answers on WhatsApp. They cover Waterloo, a pound of flesh, Zomato, and George Soros's bet against the pound.</p>
+      <h2 class="ex-rules-h">Before you begin, in his words</h2>
+      <ul class="ex-rules">
+        <li>“With every question my hope is you will learn something new.”</li>
+        <li>“Close the cheat sheet and open your mind.”</li>
+      </ul>
+      <p class="ex-start"><button type="button" class="btn btn-primary" data-start>Start the paper</button> <button type="button" class="btn btn-ghost" data-again hidden>Start again</button></p>
+    </div>
+  </div>
+
+  <div class="ex-paper">
+    <div class="ex-bar"><span class="ex-count" aria-live="polite"></span><span class="ex-ticks" aria-hidden="true">{% for q in paper %}<i></i>{% endfor %}</span><span class="ex-score"></span></div>
+    {% for q in paper %}
+    <article class="ex-q" id="question-{{ forloop.index }}" data-n="{{ forloop.index }}" data-obj="{{ q.obj }}" data-answer="{{ q.answer }}"{% if q.also %} data-also="{{ q.also }}"{% endif %}>
+      {%- assign pl = site.data.plates[q.obj] %}
+      <div class="plate ex-plate" aria-hidden="true"><span class="rosette" data-petals="{{ forloop.index | plus: 4 }}"></span><svg class="plate-obj" viewBox="0 0 {{ pl.w }} {{ pl.h }}" focusable="false"><use data-href="{{ '/assets/img/plates/' | append: q.obj | append: '.svg#p' | relative_url }}"/></svg></div>
+      <div class="ex-sheet">
+        {% if q.story %}<div class="ex-story{% if q.n == 6 or q.n == 7 %} is-long{% endif %}">{% for p in q.story %}<p>{{ p | escape }}</p>{% endfor %}</div>{% endif %}
+        <h2 class="ex-ask" tabindex="-1">{{ q.ask | escape }}</h2>
+        {% if q.hint %}<p class="ex-hint">{{ q.hint | escape }}</p>{% endif %}
+        <div class="ex-opts" role="group" aria-label="Your answer">
+          {% for o in q.options %}{% assign l = letters[forloop.index0] %}<button type="button" data-l="{{ l }}"><span class="ex-bub" aria-hidden="true"><b>{{ l }}</b><svg viewBox="0 0 30 30"><path pathLength="1" d="M6 9c5-3 13-5 17-3M5 13c7-4 15-5 20-4M4 17c8-4 17-5 22-4M6 21c7-3 14-4 19-3M9 25c4-2 9-3 13-3"/></svg></span><span class="ex-opt">{{ o | escape }}</span><span class="ex-mark"></span></button>{% endfor %}
+        </div>
+        <div class="ex-ans">
+          <p class="ex-verdict"><span class="ex-right">His answer is {{ q.answer }}.</span></p>
+          {% if q.why %}<blockquote class="ex-why">{% for p in q.why %}<p>{{ p | escape }}</p>{% endfor %}</blockquote>{% endif %}
+          {% if q.check %}<p class="ex-check"><b>Fact-check.</b> {{ q.check | escape }} <a href="{{ q.src.u }}" target="_blank" rel="noopener">{{ q.src.t }}</a></p>{% endif %}
+          <p class="ex-nav"><button type="button" class="btn btn-primary" data-next>{% if forloop.last %}See your marks{% else %}Next question{% endif %}</button> <button type="button" class="ex-link" data-feedback-open data-challenge="{{ q.n }}">Challenge this answer</button></p>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="ex-end">
+    <div class="ex-cert"><canvas width="1080" height="1350" role="img" aria-label="Your certificate"></canvas></div>
+    <div class="ex-end-side">
+      <h2 class="display" tabindex="-1" data-result></h2>
+      <p class="lede" data-line></p>
+      <label class="ex-name"><span>Name on the certificate</span><input type="text" id="exName" maxlength="40" autocomplete="name" placeholder="Your name"></label>
+      <div class="ex-pick" data-pick hidden><p>Pick a picture. You have earned the ones you answered correctly.</p><div role="group" aria-label="Picture on the certificate"></div></div>
+      <p class="ex-end-btns"><button type="button" class="btn btn-primary" data-share>Share it</button> <button type="button" class="btn btn-ghost" data-save>Save the picture</button> <button type="button" class="ex-link" data-again>Sit it again</button></p>
+      <p class="ex-status" aria-live="polite"></p>
+      <div data-missed hidden><h3>Questions you missed</h3><ol class="ex-missed"></ol></div>
+      <p class="ex-note">A souvenir, not an ISB document. Your name and answers stay in this browser.</p>
+    </div>
+  </div>
+
 </section>
-<script type="application/json" id="mock-data">{{ site.data['mock-exam'] | jsonify }}</script>
-<script>
-(function () {
-  var data = document.getElementById("mock-data"), list = document.getElementById("mockList");
-  if (!data || !list) return;
-  var items; try { items = JSON.parse(data.textContent); } catch (e) { return; }
-  items.forEach(function (it, idx) {
-    var card = document.createElement("div");
-    card.className = "card"; card.style.cssText = "padding:1.4rem 1.6rem;margin:1rem 0";
-    var letters = "ABCD";
-    var optsHtml = it.options.map(function (o, i) {
-      return '<button type="button" class="mk-opt" data-l="' + letters[i] + '" style="display:block;width:100%;text-align:left;margin:.3rem 0;padding:.55rem .8rem;border:1.5px solid var(--rule);border-radius:10px;background:var(--surface);cursor:pointer;font:500 .92rem var(--sans);color:var(--ink)">' + letters[i] + ". " + o + "</button>";
-    }).join("");
-    card.innerHTML = '<p style="font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--gold-ink);margin:0 0 .5rem">Question ' + it.n + '</p>' +
-      '<p style="font-family:var(--serif);font-size:1.12rem;line-height:1.5;margin:0 0 .8rem">' + it.q + "</p>" + optsHtml +
-      '<div class="mk-ans" hidden style="margin-top:.8rem;padding:.8rem 1rem;border-left:3px solid var(--gold);background:var(--surface-2);border-radius:0 10px 10px 0;font:400 .9rem/1.55 var(--sans);color:var(--ink-soft)"></div>';
-    var ans = card.querySelector(".mk-ans");
-    card.querySelectorAll(".mk-opt").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var right = b.getAttribute("data-l") === it.answer;
-        card.querySelectorAll(".mk-opt").forEach(function (x) {
-          x.disabled = true;
-          if (x.getAttribute("data-l") === it.answer) { x.style.borderColor = "var(--w-good)"; x.style.background = "color-mix(in srgb, var(--w-good) 12%, var(--surface))"; }
-        });
-        if (!right) { b.style.borderColor = "var(--w-bad)"; b.style.background = "color-mix(in srgb, var(--w-bad) 10%, var(--surface))"; }
-        ans.hidden = false;
-        ans.innerHTML = "<strong>" + (right ? "Correct — " : "His answer: ") + it.answer + ".</strong> " + (it.why || "");
-      });
-    });
-    list.appendChild(card);
-  });
-})();
-</script>
+<script src="{{ '/assets/js/exam.js' | relative_url }}" defer></script>

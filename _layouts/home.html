@@ -2,60 +2,77 @@
 layout: default
 ---
 
-<!-- ── Act 1: masthead — the lecture-hall hero.
-     Left: headline + lede + a kinetic GZE collage (OCW-style moving parts:
-     bars, a drawing yield curve, ticker chips, marquee type).
-     Right: Prof. Tantri as line art, posing this week's question; the card
-     flips to the lecture hall — name card up, karma awarded — then flips
-     back. Weekly question + daily money-history fact live HERE now (site.js
-     already fills #upscToday / #mhTitle). ── -->
+<!-- ── Act 1: masthead. Two rows on one grid. Top: headline and lede, level with
+     the professor on his strip. Below: the onion and one of his lines, level with
+     this week's question. Then a shelf with one engraved object for every class,
+     and the day's money history (site.js fills #upscToday, #mhTitle and #mhText). ── -->
 <section class="hero masthead hero-duo" style="padding-bottom:1.4rem">
   <div class="container duo-grid">
 
-    <div class="duo-left">
+    <div class="duo-words">
       <h1 class="display mast-display">ISB made macro optional.<br><em>Here it is anyway.</em></h1>
       <p class="lede mast-lede">Somebody already explained macro to you — badly. A TV panel shouting past each other, a forwarded chart with no source. Meanwhile the repo rate set your EMI, the rupee priced your trip, and a yield curve you've never seen decided your offer letter. Prof. Tantri teaches the mechanism, not predictions — so the next time onions are setting the repo rate, you saw it coming.</p>
-
-      <!-- the GZE collage (generated brand art) -->
-      <div class="mast-art" aria-hidden="true">
-        <img class="mast-art-img" src="{{ '/assets/img/hero/hero-collage-1120.webp' | relative_url }}" alt="" width="1120" height="625">
-      </div>
-
     </div>
 
-    <div class="duo-right">
-      <div class="prof-stage" id="profStage" role="group" aria-label="This week's question from the professor">
-        <button type="button" class="pf-flip" id="profFlip">Flip the card</button>
-        <div class="prof-flip">
-
-          <!-- Face A: the professor, line art (generated from his own footage), posing this week's question -->
-          <div class="pf-face pf-front">
-            <img class="pf-art" src="{{ '/assets/img/hero/hero-prof.webp' | relative_url }}" alt="Prof. Tantri, drawn in a single line, mid-question at the lectern" width="1264" height="848">
-            <div class="prof-bubble">
-              <p class="pb-label">This week's question · class participation open</p>
-              <p class="pb-q" id="upscToday">Loading this week's question…</p>
-              <a class="pb-cta" href="{{ '/discussions/' | relative_url }}">Answer it → collect the karma</a>
-            </div>
-          </div>
-
-          <!-- Face B: the lecture hall — name card up, karma landing -->
-          <div class="pf-face pf-back">
-            <img class="pf-art pf-art-hall" src="{{ '/assets/img/hero/hero-hall.webp' | relative_url }}" alt="The tiered ISB lecture hall in line art — one name card lit up" width="1200" height="1280" loading="lazy" fetchpriority="low">
-            <span class="hall-karma">+2 karma</span>
-            <p class="hall-caption">Best answer gets read out in class — name card and all. Sign in, answer this week's question, and the ledger remembers.</p>
-          </div>
-
-        </div>
+    <!-- He is his own line drawing, in two masks (ink, and the paper inside his outline),
+         so both take their colour from the theme. The rosette gains a point with every class. -->
+    <div class="duo-prof">
+      <div class="open-stage">
+        {%- assign taught = site.posts | where_exp: "p", "p.session" | where_exp: "p", "p.draft != true" | map: "session" | sort | last %}
+        <span class="rosette" data-petals="{{ taught | plus: 4 }}" aria-hidden="true"></span>
+        <div class="stage-prof" role="img" aria-label="Prof. Tantri at the lectern, making a point"><span class="note-paper"></span><span class="note-ink"></span></div>
       </div>
-      <p class="mast-fact"><span class="mf-label">Today, in the history of money</span><span id="mhTitle">Loading…</span><span class="mf-text" id="mhText"></span></p>
+      <span class="lathe" aria-hidden="true"></span>
     </div>
+
+    <!-- The onion, and one of his lines beside it: a new one each day, all of them
+         already in the notes they link to (_data/prof-lines.yml). -->
+    <div class="duo-onion">
+      <span class="plate mast-onion" data-engrave aria-hidden="true">{% include plate.html obj="onion" bare=true %}</span>
+      {%- assign pline = site.data['prof-lines'] | first %}
+      <figure class="mast-line" id="profLine">
+        <p class="pb-label">Prof. Tantri</p>
+        <blockquote>{{ pline.t | escape }}</blockquote>
+        <figcaption><a href="{{ pline.url | relative_url }}">{{ pline.in | escape }}</a></figcaption>
+      </figure>
+    </div>
+
+    <div class="note-text">
+      <p class="pb-label">This week's question</p>
+      <p class="pb-q" id="upscToday">Loading this week's question…</p>
+      <a class="pb-cta" href="{{ '/discussions/' | relative_url }}">Answer it and collect the karma</a>
+    </div>
+
+    <script type="application/json" id="prof-lines">[{% for l in site.data['prof-lines'] %}{"t":{{ l.t | jsonify }},"u":{{ l.url | relative_url | jsonify }},"n":{{ l.in | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+    <script>
+    (function () {
+      var f = document.getElementById("profLine"), all; try { all = JSON.parse(document.getElementById("prof-lines").textContent); } catch (e) { return; }
+      var d = new Date(), l = all[Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5) % all.length]; if (!f || !l) return;
+      var a = f.querySelector("figcaption a"); f.querySelector("blockquote").textContent = l.t; a.textContent = l.n; a.href = l.u;
+    })();
+    </script>
 
   </div>
-  <div class="container">
-    <a class="scroll-nudge" href="#walkthrough" aria-label="Scroll — see what the room holds">
-      <span class="sn-label">scroll</span>
-      <span class="sn-track" aria-hidden="true"><i></i></span>
-    </a>
+</section>
+
+<!-- ── The classes, one engraved object each, newest first ── -->
+{% assign classes = site.posts | where_exp: "p", "p.session" | where_exp: "p", "p.draft != true" | sort: "session" | reverse %}
+<section class="course-shelf" aria-labelledby="shelfTitle">
+  <div class="container cs-head">
+    <h2 id="shelfTitle">The classes so far</h2>
+    <a href="{{ '/sessions/' | relative_url }}">All sessions</a>
+    <span class="cs-btns"><button type="button" data-shelf="-1" aria-label="Newer classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-shelf="1" aria-label="Older classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>
+  </div>
+  <div class="cs-scroll" id="shelf">
+    <ol class="cs-row">
+      {%- for c in classes %}{% assign ck = c.session | append: "" %}{% assign cov = site.data.covers[ck] %}
+      <li><a href="{{ c.url | relative_url }}"><span class="plate cs-art" aria-hidden="true">{% if cov %}{% assign pet = c.session | plus: 4 %}{% assign sh = cov.h | times: 0.86 | round %}{% include plate.html obj=cov.obj petals=pet h=sh %}{% endif %}</span><span class="cs-n">{{ c.session }}</span><span class="cs-t">{{ c.title }}</span></a></li>
+      {%- endfor %}
+    </ol>
+  </div>
+  <div class="container almanac">
+    <h2>Today, in the history of money</h2>
+    <div><p class="al-title" id="mhTitle">Loading…</p><p id="mhText"></p></div>
   </div>
 </section>
 
@@ -186,7 +203,8 @@ layout: default
 
 <!-- ── Act 3: the fold ── -->
 <section class="cta-band cta-fold">
-  <div class="container">
+  <div class="container cta-grid">
+  <div>
     <h2 class="signin-only">The stuff you can't just Google.</h2>
     <p class="signin-only">But you can read it with your ISB id — one Google sign-in. The point stands: if ten years from now you can say "I could've just Googled this," it hasn't worked. Karma keeps score of being useful to the room — class participation, same as it ever was at ISB, except this leaderboard never resets. Miss three quizzes and Maneshwar drops you; he's the bad guy.</p>
     <div class="signedin-only continue-wrap">
@@ -201,6 +219,12 @@ layout: default
       <a class="btn btn-primary" id="ctaSignIn" href="#latest" data-gate-signin>Sign in with ISB ID</a>
       <a class="btn btn-ghost" href="#latest">Check out the free notes ↓</a>
     </div>
+  </div>
+  <a class="paper-invite" href="{{ '/mock-exam/' | relative_url }}">
+    <span class="plate" aria-hidden="true">{% include plate.html obj="bell" petals=23 %}</span>
+    <span class="pi-title">Sit the professor's paper</span>
+    <span class="pi-text">{{ site.data['mock-exam'] | size }} questions from his March exam, with his answers.</span>
+  </a>
   </div>
 </section>
 
@@ -234,6 +258,8 @@ layout: default
           data-search="{{ post.title | append: ' ' | append: post.excerpt_override | append: ' ' | append: tagstr | strip_html | downcase | strip_newlines | escape }}"
           {% if post.session %}data-session="{{ post.session }}"{% endif %}>
         <a class="post-card-link" href="{{ post.url | relative_url }}">
+          {%- if post.session %}{% assign skey = post.session | append: "" %}{% else %}{% assign skey = post.date | date: "%Y-%m-%d" %}{% endif %}{% assign cov = site.data.covers[skey] %}
+          {%- if cov %}<span class="plate plate-cover" aria-hidden="true">{% include plate.html obj=cov.obj h=cov.h bare=true %}<i class="lathe"></i></span>{% endif %}
           <div class="post-meta">
             <span class="post-date">{{ post.date | date: "%b %-d, %Y" }}</span>
             {% if post.session %}<span class="post-session">Session {{ post.session }}</span>{% endif %}
@@ -301,24 +327,6 @@ layout: default
     a.innerHTML = "<strong>" + (days===0?"today":days===1?"tomorrow":d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})) + "</strong> " + e.title + (e.time ? " <span class='evt-t'>" + e.time + "</span>" : "");
     wrap.appendChild(a);
   });
-
-  // Hero card: professor ⇄ lecture hall. Turns by itself every 7s, and stops
-  // while the pointer or the keyboard is on it, when the tab is hidden, and for
-  // anyone who asked for reduced motion. The side facing away is inert, so its
-  // text and link can't be reached or read out while nobody can see them.
-  var stage = document.getElementById("profStage");
-  if (!stage) return;
-  var front = stage.querySelector(".pf-front"), back = stage.querySelector(".pf-back");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, hold = false;
-  function flip() {
-    var hall = stage.classList.toggle("flipped");
-    front.inert = hall; back.inert = !hall;
-  }
-  back.inert = true;
-  ["mouseenter", "focusin"].forEach(function (n) { stage.addEventListener(n, function () { hold = true; }); });
-  ["mouseleave", "focusout"].forEach(function (n) { stage.addEventListener(n, function () { hold = false; }); });
-  stage.addEventListener("click", function (e) { if (!e.target.closest("a")) flip(); });
-  if (!reduce) setInterval(function () { if (!hold && !document.hidden) flip(); }, 7000);
 })();
 </script>
 

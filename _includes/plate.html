@@ -1,0 +1,11 @@
+{%- comment -%}
+  An engraved plate: one object on a guilloché rosette.
+    obj     file name in assets/img/plates (without .svg)
+    petals  petals in the rosette; for a session, its number plus four (fewer than five look lopsided)
+    h       drawn height of the object in px (optional)
+    bare    true for the engraving alone, with no rosette
+  The engraving is fetched by plates.js when it comes near the screen.
+{%- endcomment -%}
+{%- assign pl = site.data.plates[include.obj] -%}
+{%- unless include.bare -%}<span class="rosette" data-petals="{{ include.petals | default: 12 }}"></span>{%- endunless -%}
+<svg class="plate-obj" viewBox="0 0 {{ pl.w }} {{ pl.h }}"{% if include.h %} style="height:{{ include.h }}px"{% endif %} focusable="false"><use data-href="{{ '/assets/img/plates/' | append: include.obj | append: '.svg#p' | relative_url }}"/></svg>

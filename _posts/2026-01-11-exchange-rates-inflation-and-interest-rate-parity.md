@@ -51,6 +51,29 @@ After one year with unchanged real rate: 54 × (2.04/110) = 1.0 dosa equivalent
 | --------------------------------------------------------------------------------------------------------------------- |
 | The currency of the higher-inflation country depreciates by approximately the inflation differential (10% - 2% = 8%). |
 
+Prof. Tantri's own way to picture it is a counter in the US. Carry a dosa there from India, ask to swap it, and see how much of one you get.
+
+<div class="widget dc" id="dosa-counter" data-src="{{ '/assets/img/plates/roll.svg' | relative_url }}">
+  <p class="w-head">The dosa counter</p>
+  <div class="w-toggle" role="group" aria-label="Which way does the dosa travel?">
+    <button type="button" data-way="out" aria-pressed="true">Take an Indian dosa to the US</button>
+    <button type="button" data-way="back" aria-pressed="false">Bring a US dosa to India</button>
+  </div>
+  <div class="dc-stage"><span class="rosette" data-petals="12" aria-hidden="true"></span><canvas role="img" aria-label="Half a dosa"></canvas></div>
+  <p class="w-big" data-get aria-live="polite">You get half a dosa</p>
+  <p class="w-note" data-why>A ₹50 dosa is worth 50 cents at the counter, and a dosa there costs $1.</p>
+  <div class="w-row"><label for="dc-home">A dosa in India</label><input id="dc-home" type="range" data-home min="40" max="160" step="5" value="50"><output data-home-l>₹50</output></div>
+  <div class="w-row"><label for="dc-away">A dosa in the US</label><input id="dc-away" type="range" data-away min="0.5" max="2.5" step="0.02" value="1"><output data-away-l>$1.00</output></div>
+  <div class="w-row"><label for="dc-rate">Rupees to a dollar</label><input id="dc-rate" type="range" data-rate min="50" max="120" step="1" value="100"><output data-rate-l>₹100</output></div>
+  <div class="dc-sets" role="group" aria-label="Set the prices for me">
+    <button type="button" data-set="50,1,100" aria-pressed="true">His example</button>
+    <button type="button" data-set="50,1,50" aria-pressed="false">If the rupee becomes 50</button>
+    <button type="button" data-set="110,2.04,54" aria-pressed="false">Year 1 in the table</button>
+  </div>
+  <p class="w-note" data-rer>The real exchange rate of the rupee is 0.5, so the rupee is cheap.</p>
+  <p class="dc-said" data-said><q>…you will get only half dosa, which means real exchange rate of the rupee is half.</q> <span>Prof. Tantri, in this class</span></p>
+</div>
+
 ![Exchange Rates: Whiteboard showing exchange rate calculations](/assets/img/notes/image14.jpg){: width="452" height="263" loading="lazy"}
 
 Figure 1: Initial setup showing dosa prices and exchange rate
@@ -283,3 +306,5 @@ This lecture completed the short-term macroeconomics portion. The next session w
 When a central bank hikes and the currency falls anyway, you now know the question: was the hike already priced? The forward rate is not a forecast, and 40-to-90 over two decades is parity arithmetic, not national failure. Rupee headlines should read differently from today — and when they don't, you'll know exactly which step the writer skipped.
 
 Continue to [Session 8 — Medium-Term Economics: Inflation, Labor & the Phillips Curve]({% post_url 2026-02-15-medium-term-inflation-labor-markets-phillips-curve %}).
+
+<script src="{{ '/assets/js/dosa-counter.js' | relative_url }}" defer></script>

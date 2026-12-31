@@ -579,6 +579,12 @@ article.post { padding: 3.5rem 0 4rem; }
   vertical-align: top;
 }
 .post-body tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+/* A table with many short columns, kept whole on a phone */
+@media (max-width: 600px) {
+  .post-body table.tight { font-size: .8rem; }
+  .post-body table.tight :is(th, td) { padding: .5rem .3rem; }
+  .post-body table.tight thead th { font-size: .68rem; line-height: 1.3; letter-spacing: 0; text-transform: none; vertical-align: bottom; }
+}
 
 /* Horizontal rules — section breaks inside prose */
 .post-body hr {
@@ -1020,6 +1026,17 @@ body.post .read-progress { display: block; }
   .toc { display: none; }
   .lec-btn { width: 36px; height: 36px; }
   .lec-btn.primary { width: 46px; height: 46px; }
+  /* the locked player is about 195px tall on a phone: a two-line title has to fit */
+  .lecture-lock { padding: .6rem 1rem; gap: .5rem; }
+  .lecture-lock .ghost-title { font-size: 1rem; line-height: 1.25; }
+  .lecture-lock .stamp { display: none; }
+  .lecture-lock .play-lg { width: 54px; height: 54px; }
+  .lecture-lock .lock-copy { font-size: .8rem; }
+  /* a minimum height on a 16:9 box would otherwise push it wider than a small phone */
+  .lecture-stage { width: 100%; box-sizing: border-box; }
+  .lecture-pending .lecture-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; padding: 0 1rem; }
+  .lecture-pending .ghost-title { position: static; margin: 1.1rem 0 0; text-align: center; font-size: 1rem; line-height: 1.25; }
+  .lecture-pending .lecture-stage .play-lg { width: 54px; height: 54px; }
 }
 
 /* ============================================================
@@ -1787,11 +1804,9 @@ a.book-cover:hover { transform: translateY(-5px); box-shadow: 0 22px 40px -14px 
   @keyframes statIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 }
 
-/* ── The lecture-hall hero (duo) ──────────────────────────────
-   Left: headline + lede + kinetic collage. Right: the professor
-   line-art card that flips to the lecture hall. */
-.duo-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 3.2rem; align-items: start; }
-.duo-right { padding-top: 1.2rem; }
+/* ── The homepage's first screen: words and the onion on the left, the professor
+   and the week's question on the right. The sizes are in plates.css. ── */
+.duo-grid { display: grid; }
 
 /* the collage — generated brand art over the kinetic marquee */
 .mast-art { display: block; margin: 1.5rem 0 0; max-width: 560px; }
@@ -1803,15 +1818,6 @@ a.book-cover:hover { transform: translateY(-5px); box-shadow: 0 22px 40px -14px 
    variants: same invert+hue-rotate math baked per-pixel, EXCEPT yellows,
    which are masked out and kept true gold (scripted; see HANDOFF). */
 [data-theme="dark"] .mast-art-img { content: url("/assets/img/hero/hero-collage-dark-1120.webp"); }
-[data-theme="dark"] .pf-art.pf-art-hall { content: url("/assets/img/hero/hero-hall-dark.webp"); }
-/* The professor stays the BLACK-line figure in dark mode too — it sits on
-   a light "paper" front face (below) so the ink reads; only the hall (back)
-   swaps to its light-on-dark variant. The flip is the lights-down moment. */
-[data-theme="dark"] .pf-front {
-  --ink:#24313A; --ink-soft:#5D6F7A; --surface:#E9EEF2; --surface-2:#FFFFFF;
-  --rule:#D8E1E7; --accent:#192890; --accent-press:#245BFF; --gold-ink:#8A6A12;
-  background: #E9EEF2; color: var(--ink);
-}
 @media (prefers-reduced-motion: no-preference){
 @keyframes maBar { from { transform: scaleY(.75); } to { transform: scaleY(1.06); } }
   @keyframes maDraw { 0% { stroke-dashoffset: 340; } 55%, 100% { stroke-dashoffset: 0; } }
@@ -1819,105 +1825,11 @@ a.book-cover:hover { transform: translateY(-5px); box-shadow: 0 22px 40px -14px 
   @keyframes maSlide { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 }
 
-/* the flip card */
-.prof-stage { position: relative; perspective: 1400px; cursor: pointer; }
-.pf-flip { position: absolute; top: .8rem; left: .8rem; z-index: 5; font: 600 .84rem var(--sans); color: #fff; background: var(--accent);
-  border: 0; border-radius: 999px; padding: .5rem .95rem; cursor: pointer; opacity: 0; pointer-events: none; }
-.pf-flip:focus-visible { opacity: 1; pointer-events: auto; }
-[data-theme="dark"] .pf-flip { color: #10161B; }
-.prof-flip {
-  position: relative; width: 100%; aspect-ratio: 15 / 16; max-height: 480px;
-  -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
-  transition: transform .85s cubic-bezier(.35,0,.25,1);
-}
-/* iOS Safari ignores backface-visibility unless each face sits at an
-   explicit 3D position — without these the front face shows through
-   MIRRORED when the card is flipped (the mobile bug). */
-.pf-front { -webkit-transform: rotateY(0deg) translateZ(1px); transform: rotateY(0deg) translateZ(1px); }
-.prof-stage.flipped .prof-flip { transform: rotateY(180deg); }
-.pf-face {
-  /* theme-aware: light sheet in light mode, dark sheet in dark mode — the
-     transparent art sits on it and inverts with the theme (see filter above) */
-  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background: var(--surface); border: 1px solid var(--rule); border-radius: 22px;
-  box-shadow: var(--shadow-md); padding: 1.2rem; overflow: hidden;
-  color: var(--ink);
-}
-.pf-back { -webkit-transform: rotateY(180deg) translateZ(1px); transform: rotateY(180deg) translateZ(1px); }
-.pf-art {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center top; z-index: 0;
-}
-/* Front face lays out in flow — art above, question below — so the bubble
-   can never sit on the professor's face at any viewport size. */
-.pf-front { display: flex; flex-direction: column; }
-.pf-front .pf-art {
-  position: relative; inset: auto; flex: 1 1 0; min-height: 0; height: auto;
-  object-fit: cover; object-position: center 22%; border-radius: 12px;
-  transform: scale(1.12); transform-origin: center 30%;
-}
-.pf-front .prof-bubble { margin-top: .9rem; max-width: none; }
-.pf-art-hall { object-position: center 65%; }
-.hall-karma { z-index: 1; }
-@media (prefers-reduced-motion: no-preference){
-  @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(12); } }
-  @keyframes gesture { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
-}
-.prof-bubble {
-  position: relative; z-index: 1; background: var(--surface-2);
-  border: 1px solid var(--rule); border-radius: 16px;
-  padding: .9rem 1rem; max-width: 34ch;
-}
-/* speech-bubble tail, pointing up toward the professor */
-.prof-bubble::after {
-  content: ""; position: absolute; top: -11px; left: 30px;
-  border-left: 10px solid transparent; border-right: 10px solid transparent;
-  border-bottom: 11px solid var(--rule);
-}
-.prof-bubble::before {
-  content: ""; position: absolute; top: -9px; left: 31px; z-index: 1;
-  border-left: 9px solid transparent; border-right: 9px solid transparent;
-  border-bottom: 10px solid var(--surface-2);
-}
-/* the bubble "forms" each time he turns to face you (front of the card) */
-@media (prefers-reduced-motion: no-preference){
-  .prof-stage:not(.flipped) .prof-bubble { animation: bubbleForm .55s cubic-bezier(.2,1.3,.4,1) .18s both; transform-origin: 32px -8px; }
-  @keyframes bubbleForm { from { opacity: 0; transform: translateY(7px) scale(.9); } to { opacity: 1; transform: none; } }
-}
+/* this week's question, under the picture (plates.css) */
 .pb-label { font: 600 .64rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); margin: 0 0 .4rem; }
 .pb-q { font: 500 1.02rem/1.4 var(--serif); color: var(--ink); margin: 0 0 .6rem; }
 .pb-cta { font: 700 .82rem var(--sans); color: var(--accent); text-decoration: none; }
 .pb-cta:hover { text-decoration: underline; }
-.hall-karma {
-  position: absolute; top: 1.1rem; right: 1.1rem;
-  font: 700 .72rem var(--mono); color: #06251b;
-  background: #80EDD9; border-radius: 999px; padding: .32rem .65rem;
-  box-shadow: 0 1px 4px rgba(0,0,0,.22);
-}
-@media (prefers-reduced-motion: no-preference){
-  .flipped .hall-karma { animation: karmaPop .7s cubic-bezier(.2,1.4,.4,1) .5s both; }
-  @keyframes karmaPop { from { transform: scale(0); } to { transform: scale(1); } }
-}
-/* phones: the chip flows above the caption instead of sitting on it —
-   this override must live BELOW the absolute base rule to win the cascade
-   (the earlier attempt sat above it and silently lost, 2026-07-10) */
-@media (max-width: 720px){
-  .hall-karma { position: static; display: inline-block; margin: 0 0 .55rem; }
-}
-.hall-caption { position: relative; z-index: 1; font: 400 .88rem/1.5 var(--body); color: var(--ink-soft); margin: 0; max-width: 32ch; }
-.mast-fact {
-  display: flex; flex-direction: column; gap: .3rem; margin: 1.1rem 0 0;
-  font: 600 .92rem var(--sans); color: var(--ink);
-  background: var(--surface); border: 1px solid var(--rule);
-  border-left: 3px solid var(--gold); border-radius: 10px;
-  padding: .8rem 1rem;
-}
-.mf-label { font: 600 .64rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
-@media (max-width: 980px){
-  .duo-grid { grid-template-columns: 1fr; gap: 2.2rem; }
-  .duo-right { padding-top: 0; }
-  .prof-flip { max-width: 440px; }
-}
 
 /* Scroll nudge — a quiet invitation to enter the belt. Mono label over a
    hairline; a drip runs down it on a loop (stilled under reduced motion).

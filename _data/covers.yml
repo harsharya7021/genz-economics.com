@@ -1,0 +1,41 @@
+# The plate for each note. The key is the session number, or the date of a note
+# that belongs to no session.
+#   obj   engraving in assets/img/plates
+#   h     its height on a note card, in px
+"1":  {obj: sheaf,    h: 196}
+"2":  {obj: gullak,   h: 178}
+"3":  {obj: tap,      h: 168}
+"4":  {obj: lever,    h: 200}
+"5":  {obj: register, h: 188}
+"6":  {obj: chair,    h: 198}
+"7":  {obj: galleon,  h: 186}
+"8":  {obj: coin,     h: 170}
+"9":  {obj: scales,   h: 180}
+"10": {obj: ruler,    h: 158}
+"11": {obj: tiffin,   h: 194}
+"12": {obj: ratchet,  h: 182}
+"13": {obj: onion,    h: 198}
+"14": {obj: abacus,   h: 190}
+"15": {obj: ledger,   h: 150}
+"16": {obj: tag,      h: 200}
+"17": {obj: cage,     h: 190}
+"18": {obj: crane,    h: 158}
+"19": {obj: press,    h: 180}
+"20": {obj: vault,    h: 194}
+"22": {obj: dabba,    h: 164}
+"23": {obj: telescope, h: 192}
+# Notes outside the Sunday series.
+"2024-09-19": {obj: telephone, h: 196}
+"2024-09-23": {obj: scissors,  h: 178}
+"2024-09-29": {obj: seal,      h: 194}
+"2025-02-01": {obj: column,    h: 184}
+"2025-03-28": {obj: bell,      h: 200}
+"2025-04-05": {obj: hourglass, h: 200}
+"2025-04-11": {obj: letter,    h: 168}
+"2025-05-29": {obj: padlock,   h: 194}
+"2025-06-26": {obj: scales,    h: 180}
+"2025-07-08": {obj: gold,      h: 150}
+"2025-09-05": {obj: register,  h: 188}
+"2026-02-07": {obj: barrow,    h: 172}
+"2026-03-25": {obj: courier,   h: 160}
+"2026-04-01": {obj: dosa,      h: 172}

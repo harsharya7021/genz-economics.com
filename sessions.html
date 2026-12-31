@@ -27,7 +27,7 @@ description: "One macroeconomics lecture a week from an ISB classroom — chapte
     {% include lecture-player.html title=featured.title session=featured.session recorded=featured.date stream_id=featured.stream_id %}
 
     <div class="section-head" style="margin-top:2.5rem">
-      <h2>All sessions</h2>
+      <h2 id="all">All sessions</h2>
       <a class="feed-link" href="{{ '/' | relative_url }}">All notes →</a>
     </div>
 
@@ -35,7 +35,7 @@ description: "One macroeconomics lecture a week from an ISB classroom — chapte
       {% assign rev = sessions | reverse %}
       {% for post in rev %}
       <a class="epi" href="{{ post.url | relative_url }}">
-        <span class="epi-thumb">{{ post.session }}{% if site.lectures_enabled and post.stream_id %}<span class="play-dot"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>{% endif %}</span>
+        <span class="epi-ros"><span class="rosette" data-petals="{{ post.session | plus: 4 }}" aria-hidden="true"></span><b>{{ post.session }}</b></span>
         <span>
           <p class="epi-title">{{ post.title }}</p>
           <p class="epi-meta">
@@ -45,7 +45,7 @@ description: "One macroeconomics lecture a week from an ISB classroom — chapte
           </p>
         </span>
         <span class="epi-side">
-          {% if post.stream_id %}<span class="epi-badge ready">▶ watch</span>
+          {% if post.stream_id %}<span class="epi-badge ready">▶<span class="bt"> watch</span></span>
           {% else %}<span class="epi-badge locked">🔒 recording soon</span>{% endif %}
         </span>
       </a>

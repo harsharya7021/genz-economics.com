@@ -15,7 +15,11 @@ layout: default
     </div>
     {% endif %}
 
-    <header class="post-header">
+    {%- if page.session %}{% assign skey = page.session | append: "" %}{% else %}{% assign skey = page.date | date: "%Y-%m-%d" %}{% endif %}{% assign cov = site.data.covers[skey] %}
+    <header class="post-header{% if cov %} has-plate{% endif %}">
+      {%- if cov %}{% assign lh = cov.h | times: 1.3 | round %}{% assign pet = page.session | default: 8 | plus: 4 %}
+      <div class="plate plate-lead" data-engrave aria-hidden="true">{% include plate.html obj=cov.obj petals=pet h=lh %}</div>
+      {%- endif %}
       <p class="eyebrow">
         {% if page.session %}Session&nbsp;{{ page.session }}<span class="sep">·</span>{% endif %}
         <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>

@@ -201,6 +201,32 @@ test("the quiz can be restarted, and flashcards replayed", async (t) => {
   assert.equal(await page.textContent("#fcCount"), `1 of ${total}`);
 });
 
+test("the professor's paper marks an answer, remembers it, and can be challenged", async (t) => {
+  const page = await visit(t);
+  await page.open("/mock-exam/");
+  await page.click("[data-start]");
+  const his = await page.getAttribute(".ex-q.is-now", "data-answer");
+  await page.keyboard.press(his.toLowerCase());
+  assert.equal(await page.textContent(".ex-score"), "1 right");
+  await page.click(".ex-q.is-now [data-challenge]");
+  await page.waitForFunction(() => /^Question 1 on the professor's paper/.test(document.querySelector(".fb-msg")?.value || ""));
+  await page.open("/mock-exam/");
+  assert.equal(await page.textContent("[data-start]"), "Carry on from question 1");
+  assert.deepEqual(page.errors, []);
+});
+
+test("the dosa counter gives the answers he gave in class", async (t) => {
+  const page = await visit(t);
+  await page.open("/2026/01/exchange-rates-inflation-and-interest-rate-parity/");
+  const get = () => page.textContent("[data-get]");
+  assert.equal(await get(), "You get half a dosa");
+  await page.click('[data-way="back"]');
+  assert.equal(await get(), "You get 2 dosas");
+  await page.click('[data-set="50,1,50"]');
+  assert.equal(await get(), "You get one dosa");
+  assert.deepEqual(page.errors, []);
+});
+
 test("everything works from the keyboard", async (t) => {
   const page = await visit(t);
   await page.open("/");
@@ -208,10 +234,13 @@ test("everything works from the keyboard", async (t) => {
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Skip to the content");
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
-  assert.equal(await page.evaluate(() => document.querySelector(".pf-back").inert), true);
-  await page.focus("#profFlip"); await page.keyboard.press("Enter");
-  assert.equal(await page.evaluate(() => document.querySelector(".pf-front").inert), true);
-  await page.keyboard.press("Enter");
+  // his line of the day leads to the note it comes from, and the words are really there
+  const line = await page.textContent("#profLine blockquote");
+  await page.focus("#profLine a"); await page.keyboard.press("Enter");
+  await page.waitForURL(/\/20\d\d\/\d\d\/[^/]+\/$/);
+  const plain = (t) => t.replace(/[“”"]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ");
+  assert.ok(plain(await page.textContent("main")).includes(plain(line)), `"${line}" is in the note it links to`);
+  await page.open("/");
   await page.focus(".pb-cta"); await page.keyboard.press("Enter");
   await page.waitForURL("**/discussions/");
 
