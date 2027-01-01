@@ -44,8 +44,9 @@ main{width:min(1080px,100%);margin:auto;padding:14px 12px;perspective:2400px;pos
 @keyframes turn{to{transform:rotateY(-104deg)}}
 .run{display:flex;justify-content:space-between;gap:12px;border-bottom:3.5px double var(--ink);padding-bottom:7px;margin-bottom:clamp(14px,2.4vw,26px)}
 .run b{font-size:18px;line-height:1.2}
-nav{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:var(--desk);border-top:1px solid var(--rule)}
-nav span{min-width:92px;text-align:center}
+nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:var(--desk);border-top:1px solid var(--rule)}
+nav span{min-width:92px;text-align:center}#prev{justify-self:end}#next{justify-self:start}#next.wait{visibility:hidden}
+@media(min-width:350px){nav button{white-space:nowrap}}@media(max-width:420px){nav{gap:10px}nav button{padding-left:13px;padding-right:13px}}
 </style>
 </head>
 <body>
@@ -246,7 +247,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   <p class="m imp">Counted from the transcripts of the 16 classes of 2026. Questions and catchphrases come from automatic transcripts, so read them as close, not exact. Roasts were counted by hand. The numbers are his, the jokes are ours, the exam is yours. <a href="https://genz-economics.com/press/">The regular edition</a></p>
 </article>
 </main>
-<nav aria-label="Pages"><button class="q" id="prev">Back</button><span class="m" id="where"></span><button class="q" id="next">Next</button></nav>
+<nav aria-label="Pages"><button class="q" id="prev">Back</button><span class="m" id="where"></span><button id="next">Next</button></nav>
 
 <script src="plates.js"></script>
 <script>
@@ -305,8 +306,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 
 /* turning pages */
 const prev=$('#prev'),next=$('#next');
-function bar(){const i=S.at-1,open=i>=0&&i<5&&S.open[i];prev.disabled=!S.at;next.hidden=S.at===pages.length-1||(i>=0&&i<5&&!open);prev.hidden=!S.at;
-  next.classList.remove('q');next.textContent=S.at===5?'Your marks':'Next';$('#where').textContent=S.at?`Page ${S.at+1} of ${pages.length}`:'';$('nav').hidden=!S.at}
+function bar(){const i=S.at-1,open=i>=0&&i<5&&S.open[i];prev.disabled=!S.at;next.classList.toggle('wait',S.at===pages.length-1||(i>=0&&i<5&&!open));prev.hidden=!S.at;
+  next.textContent=S.at===5?'Your marks':'Next';$('#where').textContent=S.at?`Page ${S.at+1} of ${pages.length}`:'';$('nav').hidden=!S.at}
 function go(n){if(n<0||n>=pages.length||n===S.at||$('.off'))return;const a=pages[S.at],b=pages[n],fwd=n>S.at;S.at=n;if(n===pages.length-1)marks();b.hidden=false;
   if(still)a.hidden=true;else{const x=fwd?a:b;if(fwd){a.classList.add('off','fwd')}else{a.hidden=false;b.classList.add('off','bwd')}
     const done=e=>{if(e&&e.target!==x)return;x.removeEventListener('animationend',done);clearTimeout(late);x.classList.remove('off','fwd','bwd');a.hidden=true},late=setTimeout(done,760);x.addEventListener('animationend',done)}
