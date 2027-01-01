@@ -3,9 +3,9 @@ layout: default
 ---
 
 <!-- ── Act 1: masthead. Two rows on one grid. Top: headline and lede, level with
-     the professor on his strip. Below: the onion and one of his lines, level with
-     this week's question. Then a shelf with one engraved object for every class,
-     and the day's money history (site.js fills #upscToday, #mhTitle and #mhText). ── -->
+     the professor on his strip. Below: one of his lines, level with this week's
+     question. Then the day's money history, on the same two columns (site.js fills
+     #upscToday, #mhTitle and #mhText). ── -->
 <section class="hero masthead hero-duo" style="padding-bottom:1.4rem">
   <div class="container duo-grid">
 
@@ -25,17 +25,14 @@ layout: default
       <span class="lathe" aria-hidden="true"></span>
     </div>
 
-    <!-- The onion, and one of his lines beside it: a new one each day, all of them
-         already in the notes they link to (_data/prof-lines.yml). -->
-    <div class="duo-onion">
-      <span class="plate mast-onion" data-engrave aria-hidden="true">{% include plate.html obj="onion" bare=true %}</span>
-      {%- assign pline = site.data['prof-lines'] | first %}
-      <figure class="mast-line" id="profLine">
-        <p class="pb-label">Prof. Tantri</p>
-        <blockquote>{{ pline.t | escape }}</blockquote>
-        <figcaption><a href="{{ pline.url | relative_url }}">{{ pline.in | escape }}</a></figcaption>
-      </figure>
-    </div>
+    <!-- One of his lines: a new one each day, all of them already in the notes
+         they link to (_data/prof-lines.yml). -->
+    {%- assign pline = site.data['prof-lines'] | first %}
+    <figure class="mast-line" id="profLine">
+      <p class="pb-label">Prof. Tantri</p>
+      <blockquote>{{ pline.t | escape }}</blockquote>
+      <figcaption><a href="{{ pline.url | relative_url }}">{{ pline.in | escape }}</a></figcaption>
+    </figure>
 
     <div class="note-text">
       <p class="pb-label">This week's question</p>
@@ -55,24 +52,14 @@ layout: default
   </div>
 </section>
 
-<!-- ── The classes, one engraved object each, newest first ── -->
-{% assign classes = site.posts | where_exp: "p", "p.session" | where_exp: "p", "p.draft != true" | sort: "session" | reverse %}
-<section class="course-shelf" aria-labelledby="shelfTitle">
-  <div class="container cs-head">
-    <h2 id="shelfTitle">The classes so far</h2>
-    <a href="{{ '/sessions/' | relative_url }}">All sessions</a>
-    <span class="cs-btns"><button type="button" data-shelf="-1" aria-label="Newer classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-shelf="1" aria-label="Older classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>
-  </div>
-  <div class="cs-scroll" id="shelf">
-    <ol class="cs-row">
-      {%- for c in classes %}{% assign ck = c.session | append: "" %}{% assign cov = site.data.covers[ck] %}
-      <li><a href="{{ c.url | relative_url }}"><span class="plate cs-art" aria-hidden="true">{% if cov %}{% assign pet = c.session | plus: 4 %}{% assign sh = cov.h | times: 0.86 | round %}{% include plate.html obj=cov.obj petals=pet h=sh %}{% endif %}</span><span class="cs-n">{{ c.session }}</span><span class="cs-t">{{ c.title }}</span></a></li>
-      {%- endfor %}
-    </ol>
-  </div>
+<!-- ── The day's story from the history of money ── -->
+<section class="almanac-band" aria-labelledby="almanacTitle">
   <div class="container almanac">
-    <h2>Today, in the history of money</h2>
-    <div><p class="al-title" id="mhTitle">Loading…</p><p id="mhText"></p></div>
+    <div>
+      <h2 class="pb-label" id="almanacTitle">Today, in the history of money</h2>
+      <p class="al-title" id="mhTitle">Loading…</p>
+    </div>
+    <p id="mhText"></p>
   </div>
 </section>
 

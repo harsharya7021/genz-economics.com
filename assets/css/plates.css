@@ -40,7 +40,8 @@
 
 /* ── Homepage: two rows on one grid ──
    words      | the professor on his strip, level with the last line of the lede
-   the onion  | this week's question                                              */
+   his line   | this week's question
+   the day's story from the history of money, on the same two columns            */
 .masthead { padding: 3rem 0 0; overflow-x: clip; }
 .mast-display { font-size: clamp(2.7rem, 5.63vw, 4.5rem); }
 .duo-grid { grid-template-columns: minmax(0, 1fr) min(560px, 47.5%); gap: 2.1rem 2.75rem; align-items: end; }
@@ -55,10 +56,7 @@
 .note-ink { background: var(--plate-ink); -webkit-mask: url("../img/hero/prof-ink.webp") center / 100% 100% no-repeat; mask: url("../img/hero/prof-ink.webp") center / 100% 100% no-repeat; }
 .duo-prof > .lathe { position: relative; margin-top: -3px; -webkit-mask-repeat: round; mask-repeat: round; }
 
-.duo-onion { display: flex; align-items: flex-start; gap: 2.2rem; align-self: start; }
-.mast-onion { flex: none; margin-left: -6px; }
-.mast-onion .plate-obj { position: static; height: clamp(168px, 16.2vw, 232px); width: auto; }
-.mast-line { margin: 0; }
+.mast-line { margin: 0; align-self: start; }
 .mast-line blockquote { margin: .15rem 0 .55rem; padding: 0; border: 0; font: 400 1.5rem/1.28 var(--serif); letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
 .mast-line blockquote::before { content: "“"; } .mast-line blockquote::after { content: "”"; }
 .mast-line figcaption { margin: 0; }
@@ -75,49 +73,23 @@
 .hall-ink i { position: absolute; left: 47.2%; top: 46.3%; width: 5.7%; height: 4.2%; background: var(--gold); box-shadow: 0 0 26px 10px color-mix(in srgb, var(--gold) 45%, transparent); }
 @media (max-width: 900px) { .hall-row { grid-template-columns: 1fr; gap: 1.6rem; } .hall { max-width: 440px; } }
 
-/* ── The shelf: every class as one engraved object ── */
-.course-shelf { padding: 4.4rem 0 0; }
-.cs-head { display: flex; align-items: baseline; gap: 1.3rem; margin-bottom: 1.4rem; }
-.cs-head h2 { font: 400 1.9rem/1.2 var(--serif); letter-spacing: -.01em; margin: 0; }
-.cs-head a { font: 500 .95rem var(--sans); color: var(--accent); text-underline-offset: 4px; text-decoration-color: var(--rule); }
-.cs-btns { margin-left: auto; align-self: center; display: flex; gap: .45rem; }
-.cs-btns button { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--accent); cursor: pointer; transition: border-color .15s, opacity .15s; }
-.cs-btns button:hover { border-color: currentColor; } .cs-btns button:disabled { opacity: .35; cursor: default; border-color: var(--rule); }
-.cs-btns svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cs-scroll { --edge: max(4vw, calc((100vw - var(--max)) / 2)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: var(--edge); overscroll-behavior-x: contain; }
-.cs-scroll::-webkit-scrollbar { display: none; }
-.cs-row { --art: 196px; position: relative; display: flex; gap: 3.1rem; width: max-content; min-width: 100%; margin: 0; padding: 0 var(--edge); list-style: none; box-sizing: border-box; }
-.cs-row::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--art) - 3px); height: 18px; background: linear-gradient(90deg, var(--ros-1), var(--ros-2), var(--ros-3)) 0 0 / 1600px 100%; opacity: var(--lathe-alpha);
-  -webkit-mask: url("../img/plates/lathe.svg") 0 50% / auto 100% repeat-x; mask: url("../img/plates/lathe.svg") 0 50% / auto 100% repeat-x; }
-.cs-row li { scroll-snap-align: start; }
-.cs-row a { display: block; min-width: 150px; color: var(--ink); text-decoration: none; }
-.cs-art { height: var(--art); display: flex; align-items: flex-end; }
-.cs-art .plate-obj { position: relative; z-index: 1; }
-.cs-art .rosette { position: absolute; left: 50%; top: 50%; width: 236px; translate: -50% -50%; scale: .86; transition: opacity .35s ease, scale .5s cubic-bezier(.2,.7,.3,1); }
-.cs-art .rosette, .cs-art .rosette.is-drawn { opacity: 0; }
-.cs-row a:hover .rosette.is-drawn, .cs-row a:focus-visible .rosette.is-drawn { opacity: var(--ros-alpha); scale: 1; }
-.cs-n { display: block; margin-top: 26px; font: 400 1.5rem/1 var(--serif); color: var(--plate-ink); }
-.cs-t { display: block; margin-top: .45rem; max-width: 172px; font: 400 .94rem/1.4 var(--sans); color: var(--ink-soft); }
-.cs-row a:hover .cs-t { color: var(--ink); }
-.almanac { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.2rem 3.4rem; margin-top: 4.2rem; padding-bottom: 4.6rem; }
-.almanac h2 { font: 400 1.25rem/1.35 var(--serif); color: var(--ink-soft); margin: 0; }
-.almanac p { font: 400 1.02rem/1.62 var(--sans); color: var(--ink-soft); margin: 0; max-width: 70ch; }
-.almanac .al-title { font: 400 1.5rem/1.28 var(--serif); color: var(--ink); margin-bottom: .45rem; }
+/* ── The day's story from the history of money: the masthead's two columns again ── */
+.almanac { display: grid; grid-template-columns: minmax(0, 1fr) min(560px, 47.5%); gap: 1rem 2.75rem; align-items: start; margin-top: 3.2rem; padding: 2.6rem 0 4.6rem; border-top: 1px solid var(--rule); }
+.almanac .pb-label { margin: 0; }
+.almanac p { font: 400 1.02rem/1.62 var(--sans); color: var(--ink-soft); margin: 0; }
+.almanac .al-title { font: 400 1.5rem/1.28 var(--serif); letter-spacing: -.005em; color: var(--ink); margin: .15rem 0 0; text-wrap: balance; }
 
 @media (max-width: 760px) {
-  /* one column: headline, the professor, the words, the onion, the question */
+  /* one column: headline, the professor, the words, his line, the question */
   .duo-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .duo-words { display: contents; }
-  .mast-display { order: 1; } .duo-prof { order: 2; margin-top: .5rem; } .mast-lede { order: 3; margin-top: 1.5rem; } .duo-onion { order: 4; margin-top: 2rem; } .note-text { order: 5; margin-top: 2.2rem; }
+  .mast-display { order: 1; } .duo-prof { order: 2; margin-top: .5rem; } .mast-lede { order: 3; margin-top: 1.5rem; } .mast-line { order: 4; margin-top: 2rem; } .note-text { order: 5; margin-top: 2.2rem; }
+  .almanac { grid-template-columns: 1fr; gap: .6rem; }
 }
 @media (max-width: 620px) {
   .masthead { padding-top: 2rem; }
   .pb-q, .mast-line blockquote, .almanac .al-title { font-size: 1.32rem; }
-  .course-shelf { padding-top: 3rem; }
-  .cs-btns { display: none; }
-  .cs-head { justify-content: space-between; } .cs-head h2 { font-size: 1.6rem; }
-  .cs-row { --art: 172px; gap: 2.2rem; } .cs-art .plate-obj { zoom: .88; }
-  .almanac { grid-template-columns: 1fr; margin-top: 2.8rem; padding-bottom: 3rem; gap: .5rem; }
+  .almanac { margin-top: 2.4rem; padding: 2rem 0 3rem; }
 }
 
 /* the invitation to his exam, in the sign-in band */

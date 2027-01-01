@@ -58,26 +58,13 @@
   }
 
   /* An engraving is 20 to 100 KB, and a page can hold thirty: fetch each one
-     when it comes near the screen. The shelf looks further ahead, sideways. */
+     when it comes near the screen. */
   function engravings() {
     var uses = [].slice.call(document.querySelectorAll(".plate-obj use[data-href]"));
     function show(u) { u.setAttribute("href", u.getAttribute("data-href")); }
     if (!("IntersectionObserver" in window)) return uses.forEach(show);
-    var shelf = document.getElementById("shelf");
-    function watch(root, margin, list) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target.querySelector("use")); } }); }, { root: root, rootMargin: margin });
-      list.forEach(function (u) { io.observe(u.parentNode); });
-    }
-    watch(shelf, "0px 700px", uses.filter(function (u) { return shelf && shelf.contains(u); }));
-    watch(null, "500px", uses.filter(function (u) { return !shelf || !shelf.contains(u); }));
-  }
-
-  function shelfButtons() {
-    var shelf = document.getElementById("shelf"); if (!shelf) return;
-    var b = [].slice.call(document.querySelectorAll("[data-shelf]"));
-    function sync() { var end = shelf.scrollWidth - shelf.clientWidth - 2; b.forEach(function (x) { x.disabled = x.dataset.shelf < 0 ? shelf.scrollLeft < 2 : shelf.scrollLeft > end; }); }
-    b.forEach(function (x) { x.addEventListener("click", function () { shelf.scrollBy({ left: x.dataset.shelf * shelf.clientWidth * .72, behavior: still ? "auto" : "smooth" }); }); });
-    shelf.addEventListener("scroll", sync, { passive: true }); window.addEventListener("resize", sync); sync();
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target.querySelector("use")); } }); }, { rootMargin: "500px" });
+    uses.forEach(function (u) { io.observe(u.parentNode); });
   }
 
   /* data-engrave: this engraving is printed once, when it is first seen. The ink goes
@@ -90,7 +77,7 @@
   }
 
   function start() {
-    engravings(); shelfButtons(); print();
+    engravings(); print();
     var all = [].slice.call(document.querySelectorAll(".rosette"));
     if (!all.length) return;
     if ("IntersectionObserver" in window) {
