@@ -41,7 +41,7 @@ description: "One macroeconomics lecture a week from an ISB classroom — chapte
           <p class="epi-meta">
             <span>{{ post.date | date: "%b %-d, %Y" }}</span>
             {% if post.chapters %}<span>{{ post.chapters | size }} chapters</span>{% endif %}
-            <span>notes ✓</span>
+            {% if post.notes_pending %}<span>notes soon</span>{% else %}<span>notes ✓</span>{% endif %}
           </p>
         </span>
         <span class="epi-side">

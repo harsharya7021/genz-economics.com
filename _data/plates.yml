@@ -6,6 +6,7 @@ cage: {w: 1416, h: 1920}
 chair: {w: 1532, h: 1920}
 coin: {w: 1508, h: 1920}
 column: {w: 1920, h: 1908}
+counter: {w: 1488, h: 1920}
 courier: {w: 1920, h: 1438}
 crane: {w: 1920, h: 1378}
 dabba: {w: 1920, h: 1354}
