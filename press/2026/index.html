@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Tantri Times 2026</title>
+<meta name="description" content="Guess five numbers from a year of Prof. Tantri's classes, then check them against the transcripts.">
+<meta property="og:title" content="The Tantri Times, year-end edition 2026">
+<meta property="og:description" content="16 classes, one professor, and five numbers for you to guess.">
+<meta property="og:image" content="https://genz-economics.com/press/2026/dosa-47.png">
+<meta property="og:url" content="https://genz-economics.com/press/2026/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Reckless;src:url(/assets/fonts/recklessgx.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/assets/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/assets/fonts/jetbrains-mono-latin-600-normal.woff2) format("woff2");font-weight:600 700;font-display:swap}
+:root{color-scheme:light dark;
+  --desk:light-dark(#f4f8fa,#0b1014);--p1:light-dark(#fff,#151d24);--p2:light-dark(#f7fafb,#10171d);--card:light-dark(#fff,#1b252d);
+  --ink:light-dark(#1e2a33,#e9f0f4);--mute:light-dark(#586a75,#a3b4be);--rule:light-dark(#d0dae1,#2f3d47);
+  --kick:light-dark(#7d5f0d,#ffde8a);--blue:light-dark(#192890,#9db4ff);--onblue:light-dark(#fff,#0f1530);--hot:light-dark(#14207a,#dde5ff);--hl:light-dark(rgb(255 216 102/.42),rgb(255 216 102/.24));
+  --plate-ink:light-dark(#14207a,#dde5ff);--plate-paper:light-dark(#fff,#151d24);--ros-1:light-dark(#2fb79d,#6fe3cd);--ros-2:light-dark(#86c59a,#9fd9a6);--ros-3:light-dark(#e2ae2e,#ffd866)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.5 Reckless,Georgia,"Times New Roman",serif;overflow-x:clip}
+h1,h2,h3,p,figure,ul{margin:0;padding:0}ul{list-style:none}a{color:var(--blue)}
+h1,h2{font-weight:700;letter-spacing:-.018em;line-height:1.04;text-wrap:balance}
+.k{font:600 12.5px/1.4 "JetBrains Mono",Menlo,monospace;color:var(--kick)}
+.m{font:400 13px/1.55 "JetBrains Mono",Menlo,monospace;color:var(--mute)}
+button{font:600 15px/1.2 "JetBrains Mono",Menlo,monospace;min-height:46px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--blue);background:var(--blue);color:var(--onblue);cursor:pointer}
+button.q{background:none;border:1px solid var(--rule);color:var(--ink);font-weight:500}button.q:hover{border-color:var(--mute)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the sheet */
+main{width:min(1080px,100%);margin:auto;padding:14px 12px;perspective:2400px;position:relative}
+.pg{position:relative;display:flex;flex-direction:column;min-height:calc(100svh - 102px);padding:clamp(16px,3.2vw,36px);border:1px solid var(--rule);border-radius:3px;
+  background:linear-gradient(180deg,var(--p1),var(--p2));
+  box-shadow:0 16px 40px -26px rgba(16,28,40,.42);transform-origin:left center}
+.pg:first-of-type{min-height:calc(100svh - 28px)}
+.pg.off{position:absolute;inset:14px 12px auto;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:2}
+.pg.fwd{animation:turn .6s cubic-bezier(.4,.05,.3,1) forwards}.pg.bwd{animation:turn .6s cubic-bezier(.4,.05,.3,1) reverse forwards}
+@keyframes turn{to{transform:rotateY(-104deg)}}
+.run{display:flex;justify-content:space-between;gap:12px;border-bottom:3.5px double var(--ink);padding-bottom:7px;margin-bottom:clamp(14px,2.4vw,26px)}
+.run b{font-size:18px;line-height:1.2}
+nav{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:var(--desk);border-top:1px solid var(--rule)}
+nav span{min-width:92px;text-align:center}
+</style>
+</head>
+<body>
+<main id="book">
+
+<style>
+.mast{text-align:center;border-bottom:3.5px double var(--ink);padding-bottom:10px;margin-bottom:clamp(14px,2.6vw,28px)}
+.mast p.t{font-weight:800;font-size:clamp(42px,8.6vw,86px);line-height:.98;letter-spacing:-.022em}
+.mast .m{margin-top:8px}
+.front{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(18px,4vw,52px);align-items:center;flex:1}
+.front h1{font-size:clamp(38px,6.2vw,74px)}
+.front .d{font-size:clamp(18px,2vw,22px);line-height:1.42;margin:16px 0 22px;max-width:31em}
+.dish{position:relative;width:100%;max-width:440px;margin:auto}
+.dish .rosette{display:block;aspect-ratio:1;border-radius:50%;opacity:.74;background:linear-gradient(115deg,var(--ros-1),var(--ros-2) 42%,var(--ros-3));-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+.dish svg{position:absolute;left:50%;top:50%;height:53%;transform:translate(-50%,-50%)}
+.emb.clue{border:0;background:none;padding:0;align-content:center;gap:14px}.emb.clue .dish{max-width:300px}.emb.clue p{font:400 13px/1.55 "JetBrains Mono",Menlo,monospace;color:var(--mute);border:0;transform:none;background:none;padding:0}
+@media(max-width:680px){.front{grid-template-columns:1fr;gap:18px;align-items:start;align-content:center}.front .dish{order:-1;max-width:min(72vw,290px);margin-top:4px}.front h1{text-align:center}.front .d{text-align:center;margin:10px auto 16px}.front .go{display:block;margin:auto}}
+</style>
+<article class="pg" aria-label="Front page">
+  <header class="mast"><p class="t">The Tantri Times</p><p class="m">Year-end edition, 2026. Happy New Year.</p></header>
+  <div class="front">
+    <div>
+      <h1>The year in real terms</h1>
+      <p class="d">16 classes, one professor. We went back through every class and counted. Five numbers are missing from this paper. Guess them before you turn the page.</p>
+      <button class="go" data-next>Start guessing</button>
+    </div>
+    <figure class="dish"><span class="rosette" data-petals="24" data-ring="47"></span><svg viewBox="0 0 1920 1596" role="img" aria-label="An engraved dosa on a pattern of petals"><use href="dosa.svg#p"/></svg></figure>
+  </div>
+</article>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,50px);flex:1;align-items:center}
+.ask h2,.ans h2{font-size:clamp(30px,4.4vw,50px);font-weight:500;letter-spacing:-.014em}
+.num{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;margin:14px 0 2px}
+.num output,.num b{font-weight:800;font-size:clamp(76px,13vw,148px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.lg .num output,.lg .num b{font-size:clamp(70px,10.6vw,122px)}
+.num span{font-size:clamp(21px,2.5vw,29px)}
+.ans .num b{color:var(--hot)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:6px 0 0;background:none;cursor:grab;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px calc((100% - 1.5px)/20));}
+input[type=range]::-moz-range-track{height:14px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px calc((100% - 1.5px)/20))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-8px;border-radius:50%;background:var(--blue);border:4px solid var(--p1);box-shadow:0 0 0 2px var(--blue)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--blue);border:4px solid var(--p1);box-shadow:0 0 0 2px var(--blue)}
+.ends{display:flex;justify-content:space-between}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.said{font-size:20px}.said s{color:var(--mute);text-decoration-thickness:1.5px}.said mark{color:inherit;background:linear-gradient(transparent 58%,var(--hl) 0);padding:0 .1em}
+.ans p.x{margin-top:12px;max-width:34em}.ans p.x+.m{margin-top:12px}
+.fig{align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.emb{position:relative;flex:1;min-height:clamp(150px,34vh,420px);display:grid;place-items:center;border:1px solid var(--rule);padding:16px;overflow:hidden}
+.emb::before{content:"";position:absolute;inset:0;opacity:.27;background:linear-gradient(115deg,var(--ros-1),var(--ros-2) 45%,var(--ros-3));-webkit-mask:url(lathe.svg) 0 0/75px 30px repeat;mask:url(lathe.svg) 0 0/75px 30px repeat}
+.emb.clue::before{content:none}
+.emb p{position:relative;font-weight:800;font-size:clamp(28px,4.4vw,46px);line-height:1;color:var(--hot);border:3px solid var(--hot);border-radius:6px;padding:12px 18px 10px;transform:rotate(-8deg);background:var(--p1);text-align:center}
+.emb small{display:block;font:600 13px/1.4 "JetBrains Mono",Menlo,monospace;margin-top:4px}
+.viz{animation:up .5s ease-out}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:20px;align-items:start;align-content:start}.fig{align-self:auto}.emb{min-height:150px}.num{margin-top:8px}}
+</style>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;text-align:center}
+.cal i{font:600 12px/1.6 "JetBrains Mono",Menlo,monospace;font-style:normal;color:var(--mute)}
+.cal u{aspect-ratio:1;border:1px solid var(--rule);text-decoration:none;border-radius:2px}
+.cal button{aspect-ratio:1;min-height:0;padding:0;border-radius:2px;font-size:clamp(11px,1.25vw,14px);background:var(--ink);border-color:var(--ink);color:var(--p1)}
+.cal button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--card)}
+.slip{position:relative;margin-top:16px;padding:20px 14px 13px;min-height:96px;background:color-mix(in srgb,var(--hot) 5%,transparent)}.slip::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;opacity:.8;background:linear-gradient(90deg,var(--ros-1),var(--ros-2) 45%,var(--ros-3));-webkit-mask:url(lathe.svg) 0 50%/auto 100% repeat-x;mask:url(lathe.svg) 0 50%/auto 100% repeat-x}.slip h3{font-size:21px;line-height:1.2;margin:2px 0 4px}
+</style>
+<article class="pg call" aria-label="Question 1: hours" hidden>
+  <div class="run"><b>The Tantri Times</b><span class="k">Cold call 1 of 5</span></div>
+  <div class="two">
+    <section class="ask"><h2>How many hours did he teach us this year?</h2></section>
+    <section class="ans" hidden aria-live="polite">
+      <div class="num"><b></b><span>hours</span></div>
+      <h2>Over 16 classes, 11 January to 27 December</h2>
+      <p class="x">1,033 minutes of class. He did 94% of the talking, about 1.6 lakh words of it.</p>
+    </section>
+    <figure class="fig"><div class="emb"><p>Embargoed<small>until you guess</small></p></div>
+      <div class="viz" hidden><p class="m" style="margin-bottom:8px">Every Sunday of 2026, and one Saturday night. The number is minutes of class. Tap one.</p><div class="cal" id="cal"></div><div class="slip" id="calslip" aria-live="polite"></div></div></figure>
+  </div>
+</article>
+
+<style>
+.wall{font:700 clamp(10px,1.02vw,12px)/1.22 "JetBrains Mono",Menlo,monospace;line-break:anywhere;overflow-wrap:anywhere;word-break:break-all;color:var(--ink);letter-spacing:.06em;margin:0}
+.wall.us{color:var(--hot);margin-top:2px}.wh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 6px}.wh b{font-size:21px}.wh+*{margin-bottom:18px}
+</style>
+<article class="pg call lg" aria-label="Question 2: questions" hidden>
+  <div class="run"><b>The Tantri Times</b><span class="k">Cold call 2 of 5</span></div>
+  <div class="two">
+    <section class="ask"><h2>How many questions did he ask the class?</h2></section>
+    <section class="ans" hidden aria-live="polite">
+      <div class="num"><b></b><span>or so</span></div>
+      <h2>We asked about 85 back</h2>
+      <p class="x">That leaves out another 1,100 that were only “right?”, “no?” or “you know?”. It does include the 20-odd times he had to check whether we could see his screen or hear him.</p>
+    </section>
+    <figure class="fig"><div class="emb"><p>Embargoed<small>until you guess</small></p></div>
+      <div class="viz" hidden><p class="wh"><b>Him</b><span class="m">1,200 question marks</span></p><p class="wall" id="w1" aria-hidden="true"></p><p class="wh"><b>Us</b><span class="m">85</span></p><p class="wall us" id="w2" aria-hidden="true"></p></div></figure>
+  </div>
+</article>
+
+<style>
+.pull{border-left:0;margin:14px 0 0;font-size:clamp(20px,2.3vw,26px);line-height:1.28;font-style:italic}.pull+.m{margin-top:6px}
+.bars{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;align-items:end;border-bottom:1.5px solid var(--ink)}
+.bars button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:clamp(172px,27vh,214px);opacity:.5}
+.bars button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.bars button i{height:calc((100% - 58px)/12);background:var(--hot);border-radius:1.5px}
+.bars button b{font:700 13px/1.3 "JetBrains Mono",Menlo,monospace;text-align:center}
+.bars button[aria-pressed=true]{opacity:1}
+.days{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;text-align:center;font:400 11.5px/1.25 "JetBrains Mono",Menlo,monospace;color:var(--mute);margin-top:4px}
+.till{background:var(--card);margin-top:14px;padding:14px 16px 18px;box-shadow:0 10px 22px -14px rgba(16,28,40,.55);clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),97.5% 100%,95% calc(100% - 7px),92.5% 100%,90% calc(100% - 7px),87.5% 100%,85% calc(100% - 7px),82.5% 100%,80% calc(100% - 7px),77.5% 100%,75% calc(100% - 7px),72.5% 100%,70% calc(100% - 7px),67.5% 100%,65% calc(100% - 7px),62.5% 100%,60% calc(100% - 7px),57.5% 100%,55% calc(100% - 7px),52.5% 100%,50% calc(100% - 7px),47.5% 100%,45% calc(100% - 7px),42.5% 100%,40% calc(100% - 7px),37.5% 100%,35% calc(100% - 7px),32.5% 100%,30% calc(100% - 7px),27.5% 100%,25% calc(100% - 7px),22.5% 100%,20% calc(100% - 7px),17.5% 100%,15% calc(100% - 7px),12.5% 100%,10% calc(100% - 7px),7.5% 100%,5% calc(100% - 7px),2.5% 100%,0 calc(100% - 7px))}
+.till h3{font-size:18px;line-height:1.25}.till li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;font:400 13px/1.4 "JetBrains Mono",Menlo,monospace;padding:4px 0;border-top:1px dotted var(--rule)}.till li span{color:var(--mute)}.till ul{margin:8px 0}
+.till a{font:600 13px/1.4 "JetBrains Mono",Menlo,monospace}
+#p-rbi .two,#p-mk .two{align-items:start}
+</style>
+<article class="pg call" id="p-rbi" aria-label="Question 3: RBI roasts" hidden>
+  <div class="run"><b>The Tantri Times</b><span class="k">Cold call 3 of 5</span></div>
+  <div class="two">
+    <section class="ask"><h2>How many times did he roast the RBI?</h2></section>
+    <section class="ans" hidden aria-live="polite">
+      <div class="num"><b></b><span>times</span></div>
+      <h2>RBI roasted in 10 classes out of 16</h2>
+      <p class="pull">“What is your problem? Do you have a problem with RBI in general?”</p>
+      <p class="m">Prof. Tantri, guessing our next question, 19 July</p>
+      <p class="x">6 September got 12 on its own. To be fair to him, he also gave the RBI credit about a dozen times. “It’s not that everything they did was wrong.”</p>
+      <p class="m">One roast is one stretch of talk where he says the RBI got something wrong, or jokes about it. Coming back to the same point counts once.</p>
+    </section>
+    <figure class="fig"><div class="emb clue"><div class="dish"><span class="rosette" data-petals="24" data-ring="47"></span><svg viewBox="0 0 1920 1596" role="img" aria-label="The dosa again, on its ring of petals"><use href="dosa.svg#p"/></svg></div><p class="m">Stuck? Count the petals.</p></div>
+      <div class="viz" hidden><p class="m" style="margin-bottom:8px">Roasts per class. Tap a class for the receipt.</p><div class="bars" id="bars"></div><div class="days" id="days" aria-hidden="true"></div><div class="till" id="till" aria-live="polite"></div></div></figure>
+  </div>
+</article>
+
+<style>
+.qs li{padding:12px 0;border-top:1px solid var(--rule)}.qs p{font-size:clamp(18px,1.9vw,21px);line-height:1.32;font-style:italic}
+.cv{background:var(--card);padding:18px 18px 16px;box-shadow:0 12px 26px -16px rgba(16,28,40,.6);transform:rotate(.8deg);position:relative}
+.cv h3{font-size:25px;line-height:1.1;margin-bottom:2px}.cv ul{margin-top:10px}.cv li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px dotted var(--rule);line-height:1.35}
+.cv li span{font:400 13px/1.7 "JetBrains Mono",Menlo,monospace;color:var(--mute)}
+</style>
+<article class="pg call" id="p-mk" aria-label="Question 4: MK roasts" hidden>
+  <div class="run"><b>The Tantri Times</b><span class="k">Cold call 4 of 5</span></div>
+  <div class="two">
+    <section class="ask"><h2>And how many times was MK roasted?</h2></section>
+    <section class="ans" hidden aria-live="polite">
+      <div class="num"><b></b><span>times</span></div>
+      <h2>One MK roast now buys 4.7 RBI roasts</h2>
+      <ul class="qs" style="margin-top:16px">
+        <li><p>“I think, Maneshwar, your change in timing has led to decline in demand.”</p><span class="m">23 August, on the attendance</span></li>
+        <li><p>“Library people are afraid. You are some union leader, is it?”</p><span class="m">22 February, after MK found Milton Friedman’s 1967 address in four minutes</span></li>
+        <li><p>“I love RBI for this, you know? How do we teach otherwise? … If they don’t do such things, Maneshwar will say, all of this is theoretical, it’ll never happen.”</p><span class="m">6 September, both in one go</span></li>
+      </ul>
+    </section>
+    <figure class="fig"><div class="emb"><p>Embargoed<small>until you guess</small></p></div>
+      <div class="viz" hidden><div class="cv"><h3>MK’s CV</h3><p class="m">Jobs the professor gave him, for the sake of argument</p><ul id="cv"></ul></div></div></figure>
+  </div>
+</article>
+
+<style>
+.tick{display:grid;gap:4px;text-align:center;padding:clamp(18px,3vw,34px) 14px;border:1.5px solid var(--ink)}
+.tick b{font-weight:800;font-size:clamp(80px,12vw,150px);line-height:.95;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.vs{margin-top:20px}.vs div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin-top:7px}.vs i{display:flex;align-items:center;gap:8px;font:600 13px/1 "JetBrains Mono",Menlo,monospace;font-style:normal}.vs i::before{content:"";height:18px;width:calc(var(--w)*(100% - 56px));background:var(--ink);flex:none}.vs div:first-child i::before{background:var(--hot)}
+</style>
+<article class="pg call lg" aria-label="Question 5: you know" hidden>
+  <div class="run"><b>The Tantri Times</b><span class="k">Cold call 5 of 5</span></div>
+  <div class="two">
+    <section class="ask"><h2>Last one. How many times did he say “you know”?</h2></section>
+    <section class="ans" hidden aria-live="polite">
+      <div class="num"><b></b><span>times</span></div>
+      <h2>Once every 18 seconds, you know</h2>
+      <p class="x">That is by the automatic transcript, which misses a few. His record is 21 June: 285 in one class.</p>
+    </section>
+    <figure class="fig"><div class="emb"><p>Embargoed<small>until you guess</small></p></div>
+      <div class="viz" hidden><div class="tick"><span class="m">Since you opened this paper he’d have said it</span><b id="tick">0</b><span class="m">more times, at his 2026 rate</span></div>
+        <div class="vs"><p class="m">What he said most, against what he teaches</p><div><span>“You know”</span><i style="--w:1">3,449</i></div><div><span>Inflation</span><i style="--w:.198">683</i></div><div><span>“Right?”</span><i style="--w:.1267">437</i></div></div></div></figure>
+  </div>
+</article>
+
+<style>
+.back{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;flex:1}
+.back h2{font-size:clamp(30px,4.2vw,46px)}
+.marks{width:100%;border-collapse:collapse;margin:14px 0 0;font-variant-numeric:lining-nums}.marks td,.marks th{padding:8px 6px 8px 0;border-top:1px solid var(--rule);text-align:right;font-weight:400}.marks th:first-child,.marks td:first-child{text-align:left}.marks thead th{font:600 13px/1.4 "JetBrains Mono",Menlo,monospace;color:var(--mute);border-top:0}.marks td:last-child{font-weight:700}.marks s{color:var(--blue)}
+.want{border:2px solid var(--ink);padding:clamp(16px,2.4vw,26px);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.want h2{font-size:clamp(28px,3.6vw,40px)}.want p{margin-top:10px}.want .cta{display:inline-block;margin-top:16px;padding:14px 24px;border-radius:999px;background:var(--blue);color:var(--onblue);text-decoration:none;font:600 15px/1.2 "JetBrains Mono",Menlo,monospace}
+.imp{border-top:3.5px double var(--ink);margin-top:clamp(18px,3vw,30px);padding-top:10px}
+@media(max-width:760px){.back{grid-template-columns:1fr}}
+</style>
+<article class="pg" id="p-back" aria-label="The back page" hidden>
+  <div class="run"><b>The Back Page</b><span class="k">Marks and classifieds</span></div>
+  <div class="back">
+    <section>
+      <h2 id="grade">Your marks</h2>
+      <p class="pull" id="verdict"></p><p class="m" id="who"></p>
+      <table class="marks"><thead><tr><th>Question</th><th>You</th><th>Actual</th></tr></thead><tbody id="marks"></tbody></table>
+      <div class="btns"><button class="q" id="copy">Copy my marks</button><button class="q" id="again">Sit the paper again</button></div>
+    </section>
+    <section class="want">
+      <h2>Wanted: readers</h2>
+      <p>We’re starting a newsletter this year. Useful knowledge, the kind that lets you say something sensible the next time someone talks nonsense about the rupee.</p>
+      <p>You only get it if you say yes.</p>
+      <a class="cta" href="mailto:hello@genz-economics.com?subject=Newsletter%3A%20yes&body=Yes%2C%20send%20me%20the%20newsletter.">Yes, send it to me</a>
+      <p class="m">Or write to hello@genz-economics.com, or reply YES to the New Year email.</p>
+    </section>
+  </div>
+  <p class="m imp">Counted from the transcripts of the 16 classes of 2026. Questions and catchphrases come from automatic transcripts, so read them as close, not exact. Roasts were counted by hand. The numbers are his, the jokes are ours, the exam is yours. <a href="https://genz-economics.com/press/">The regular edition</a></p>
+</article>
+</main>
+<nav aria-label="Pages"><button class="q" id="prev">Back</button><span class="m" id="where"></span><button class="q" id="next">Next</button></nav>
+
+<script src="plates.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,born=Date.now(),SITE='https://genz-economics.com';
+const fmt=n=>Number(n).toLocaleString('en-IN');
+const CALLS=[
+  {name:'Hours of class',real:17,max:40,step:1,unit:'hours'},
+  {name:'Questions he asked',real:1200,max:2400,step:25,unit:'questions'},
+  {name:'RBI roasts',real:47,max:100,step:1,unit:'times'},
+  {name:'MK roasts',real:10,max:50,step:1,unit:'times'},
+  {name:'“You know”',real:3449,max:7000,step:50,unit:'times'}];
+// class: month, day, minutes, title, link, roasts of the RBI as [time in the recording, what about]
+const K=[
+ [1,11,62,'Exchange Rates, Inflation & Interest Rate Parity','/2026/01/exchange-rates-inflation-and-interest-rate-parity/',[]],
+ [1,18,67,'Rising Rates: Is It Supply, or Is It Demand?','/2026/01/is-it-supply-or-demand/',[['30:33','Reading a borrowing boom as a brief cash shortage'],['39:45','Not being as stern as the last governor']]],
+ [1,25,63,'The Z Variable, and the Country That Just Broke a 40-Year Rule','/2026/01/the-z-variable-and-japan/',[]],
+ [2,15,50,'Medium-Term Economics: Inflation, Labor & the Phillips Curve','/2026/02/medium-term-inflation-labor-markets-phillips-curve/',[]],
+ [2,22,62,'You Can’t Exploit the Phillips Curve Twice','/2026/02/you-cant-exploit-the-phillips-curve-twice/',[['27:08','Might not give him the data for a book'],['46:36','Buying state bonds and keeping real rates low']]],
+ [4,19,60,'The Phillips Curve, Finally Derived','/2026/04/the-course-so-far-medium-run-to-long-run/',[['24:46','Working out the real rate with old inflation']]],
+ [4,26,66,'RBI’s Real Rate Mistake','/2026/04/rbis-real-rate-mistake/',[['16:36','Calling it a Goldilocks economy'],['20:35','Misreading the real rate'],['53:28','Acting only once inflation shows up'],['62:55','Misreading the real rate, again']]],
+ [6,21,80,'Reading India’s Balance of Payments Without the Panic','/2026/06/reading-indias-balance-of-payments/',[['53:45','Nobody worrying about remittances']]],
+ [7,5,66,'The Cheap Rupee: A Discount, Not a Crisis','/2026/07/cheap-rupee-discount-not-crisis/',[['24:50','An earlier team’s obsession with food prices'],['36:25','Treating ₹100 to the dollar as failure'],['44:24','The 2013 rescue without the 2013 crisis'],['47:20','Keeping the rupee too strong before']]],
+ [7,19,62,'Cheap Money and the Risk You Cannot See','/2026/07/cheap-money-and-the-risk-you-cannot-see/',[['11:20','“Nobody died, so we are always profitable”'],['17:40','Emergency medicine, no emergency'],['27:10','A bill that lands after the governor retires'],['31:20','Waking up after inflation does'],['38:54','Minutes that skip bank risk-taking'],['58:40','“There is no thesis”']]],
+ [8,9,67,'Japan’s Debt Puzzle: The Government That Ran a Carry Trade','/2026/08/japans-debt-puzzle-the-sovereign-carry-trade/',[]],
+ [8,23,65,'The Quiet Print: Crisis-Money Without a Crisis','/2026/08/the-quiet-print-crisis-money-without-a-crisis/',[['07:58','Borrowing dollars it did not need'],['31:42','Minutes that skip the money supply'],['40:14','“Flying blind”'],['53:35','Asking the wrong people about inflation'],['58:05','Going from too tight to too lax']]],
+ [9,6,68,'Borrowed Dollars, Printed Rupees','/2026/09/borrowed-dollars-printed-rupees/',[['05:22','Not thinking the dollar scheme through'],['10:15','The scheme itself, “a mistake”'],['11:38','Misreading why foreign investors left'],['15:50','“I love RBI for this”'],['18:38','Claiming the rupee would have collapsed'],['19:55','Moving the deadline to get less money'],['22:15','The 4% clarification'],['26:05','What it did to ordinary NRI deposits'],['31:12','Letting ₹10 lakh crore sit there'],['42:33','An auction he read as taking in ₹123 crore'],['45:50','Old governors we call visionaries'],['61:07','An old circular on bad loans']]],
+ [11,1,68,'Why India Has to Count the Money','',10],
+ [11,28,63,'What India’s Growth Is Made Of','/2026/11/what-indias-growth-is-made-of/',[]],
+ [12,27,64,'Which Run Are You In?','/2026/12/which-run-are-you-in/',[]]];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],LONG=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CV=[['18 Jan','Taxpayer, spending his GST cut'],['25 Jan','Farm owner, poaching workers'],['15 Feb','Possible Einstein'],['22 Feb','Union leader'],['26 Apr','Finance minister'],['21 Jun','Importer, watching the rupee fall'],['23 Aug','Recruiter'],['6 Sep','Foreign investor with ₹100']];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const day=k=>k[1]+' '+LONG[k[0]-1],link=(k,t)=>{const a=el('a','',t);a.href=SITE+k[4];return a};
+const pages=$$('.pg'),calls=$$('.call');
+const S={at:0,g:[20,900,50,25,2500],open:[0,0,0,0,0],told:[0,0,0,0,0]};
+
+/* the ask half of each cold call */
+calls.forEach((p,i)=>{const c=CALLS[i],a=$('.ask',p);
+  a.insertAdjacentHTML('beforeend',`<div class="num"><output id="o${i}" for="g${i}"></output><span>${c.unit}</span></div><input type="range" id="g${i}" min="0" max="${c.max}" step="${c.step}" aria-label="Your guess"><div class="ends m"><span>0</span><span>${fmt(c.max)}</span></div><div class="btns"><button data-lock="${i}">Lock it in</button><button class="q" data-tell="${i}">Don’t know</button></div>`);
+  $('.ans',p).insertAdjacentHTML('afterbegin',`<p class="said" id="s${i}"></p>`);
+  const r=$('#g'+i),o=$('#o'+i),show=()=>{S.g[i]=+r.value;o.textContent=fmt(r.value);r.setAttribute('aria-valuetext',fmt(r.value)+' '+c.unit)};
+  r.value=S.g[i];show();r.addEventListener('input',show);r._show=show});
+
+function roll(b,from,to){if(still||from===to){b.textContent=fmt(to);return}const t0=performance.now(),D=900;
+  const f=t=>{const x=Math.min(1,(t-t0)/D),y=1-(1-x)**3;b.textContent=fmt(Math.round(from+(to-from)*y));if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const near=i=>!S.told[i]&&Math.abs(S.g[i]-CALLS[i].real)<=CALLS[i].real*.25;
+function reveal(i,quiet){const p=calls[i],c=CALLS[i],s=$('#s'+i);S.open[i]=1;
+  $('.ask',p).hidden=true;$('.ans',p).hidden=false;$('.emb',p).hidden=true;$('.viz',p).hidden=false;s.replaceChildren();
+  if(S.told[i])s.append('Don’t know? Too bad. It was');
+  else{const g=S.g[i],d=Math.abs(g-c.real);s.append('You said ',el(d?'s':'b','',fmt(g)),'. ',near(i)?el('mark','',d===0?'Exactly right.':'Close.'):g<c.real?'Too low.':'Too high.')}
+  const b=$('.num b',$('.ans',p));quiet?b.textContent=fmt(c.real):roll(b,S.told[i]?0:S.g[i],c.real);bar()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.lock)reveal(+t.dataset.lock);else if(t.dataset.tell){S.told[+t.dataset.tell]=1;reveal(+t.dataset.tell)}else if('next' in t.dataset)go(S.at+1)});
+
+/* turning pages */
+const prev=$('#prev'),next=$('#next');
+function bar(){const i=S.at-1,open=i>=0&&i<5&&S.open[i];prev.disabled=!S.at;next.hidden=S.at===pages.length-1||(i>=0&&i<5&&!open);prev.hidden=!S.at;
+  next.classList.remove('q');next.textContent=S.at===5?'Your marks':'Next';$('#where').textContent=S.at?`Page ${S.at+1} of ${pages.length}`:'';$('nav').hidden=!S.at}
+function go(n){if(n<0||n>=pages.length||n===S.at||$('.off'))return;const a=pages[S.at],b=pages[n],fwd=n>S.at;S.at=n;if(n===pages.length-1)marks();b.hidden=false;
+  if(still)a.hidden=true;else{const x=fwd?a:b;if(fwd){a.classList.add('off','fwd')}else{a.hidden=false;b.classList.add('off','bwd')}
+    const done=e=>{if(e&&e.target!==x)return;x.removeEventListener('animationend',done);clearTimeout(late);x.classList.remove('off','fwd','bwd');a.hidden=true},late=setTimeout(done,760);x.addEventListener('animationend',done)}
+  scrollTo({top:0});bar()}
+prev.onclick=()=>go(S.at-1);next.onclick=()=>go(S.at+1);
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')go(S.at+1);if(e.key==='ArrowLeft')go(S.at-1)});
+let sx=null,sy=0;addEventListener('touchstart',e=>{const t=e.touches[0];sx=e.target.closest('input,.bars,.cal')?null:t.clientX;sy=t.clientY},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>70&&Math.abs(t.clientY-sy)<50)go(S.at+(dx<0?1:-1))},{passive:true});
+
+/* 1: the calendar of Sundays */
+{const cal=$('#cal'),slip=$('#calslip'),btn=[];MON.forEach(m=>cal.append(el('i','',m[0])));
+ const cols=MON.map((_,m)=>{const a=[];for(let d=1;d<=new Date(2026,m+1,0).getDate();d++)if(new Date(2026,m,d).getDay()===0)a.push(d);K.forEach(k=>{if(k[0]===m+1&&!a.includes(k[1])){const i=a.findIndex(d=>d>k[1]);a[i<0?a.length-1:i]=k[1]}});return a});
+ const pick=k=>{btn.forEach(([b,x])=>b.setAttribute('aria-pressed',x===k));slip.replaceChildren(el('p','m',day(k)+', '+k[2]+' minutes'),el('h3','',k[3]),k[4]?link(k,'Read the notes'):el('p','m','Notes to come.'))};
+ for(let r=0;r<5;r++)cols.forEach((c,m)=>{const d=c[r],k=d&&K.find(x=>x[0]===m+1&&x[1]===d);if(!d)return cal.append(el('span'));if(!k)return cal.append(el('u'));
+   const b=el('button','',k[2]);b.setAttribute('aria-label',day(k)+', '+k[2]+' minutes');b.onclick=()=>pick(k);btn.push([b,k]);cal.append(b)});
+ pick(K[7])}
+/* 2: the wall of question marks */
+$('#w1').textContent='?'.repeat(1200);$('#w2').textContent='?'.repeat(85);
+/* 3: roasts per class, with receipts */
+{const B=$('#bars'),D=$('#days'),T=$('#till'),btn=[],n=k=>Array.isArray(k[5])?k[5].length:k[5];
+ const pick=k=>{btn.forEach(([b,x])=>b.setAttribute('aria-pressed',x===k));const c=n(k),u=el('ul');if(Array.isArray(k[5]))k[5].forEach(([t,w])=>{const l=el('li');l.append(el('span','',t),el('b','',w));l.lastChild.style.fontWeight=400;u.append(l)});
+  T.replaceChildren(el('p','m',day(k)+': '+(c?c+(c>1?' roasts':' roast'):'no roasts')),el('h3','',k[3]),u,k[4]?link(k,'Read the notes'):el('p','m',c?'Receipt to follow, with the notes.':'Notes to come.'));if(!c)u.replaceWith(el('p','m',k[0]===8?'It was Japan’s turn.':'The RBI had the day off.'))};
+ K.forEach(k=>{const c=n(k),b=el('button');b.append(el('b','',c));for(let i=0;i<c;i++)b.append(el('i'));b.setAttribute('aria-label',day(k)+': '+c+' roasts');b.onclick=()=>pick(k);btn.push([b,k]);B.append(b);const s=el('span');const j=K.indexOf(k);s.append(String(k[1]),el('br'),j&&K[j-1][0]===k[0]?'\u00a0':MON[k[0]-1]);D.append(s)});pick(K[12])}
+/* 4: MK's CV */
+CV.forEach(([d,j])=>{const l=el('li');l.append(el('span','',d),el('b','',j));$('#cv').append(l)});
+/* 5: the running count */
+const tick=()=>{$('#tick').textContent=fmt(Math.floor((Date.now()-born)/17964))};tick();setInterval(tick,1000);
+
+/* marks */
+const SAY=[['“Why? Don’t know? Too bad. You are in world no. 6 B-School. Please figure it out.”','Prof. Tantri, on answers like yours'],['“This is correct. Absolutely correct answer.”','Prof. Tantri, 15 February, to someone else']];
+let score='';
+function marks(){const n=CALLS.filter((_,i)=>S.open[i]&&near(i)).length,sat=S.open.some((o,i)=>o&&!S.told[i]);$('#grade').textContent=sat?`${n} out of 5`:'Absent';
+  const v=SAY[n>=3?1:0];$('#verdict').textContent=v[0];$('#who').textContent=v[1]+'. You get the mark if you land within a quarter of the real number.';
+  $('#marks').replaceChildren(...CALLS.map((c,i)=>{const r=el('tr'),y=el('td'),t=S.open[i]&&!S.told[i];y.append(t?(near(i)?el('b','',fmt(S.g[i])):el('s','',fmt(S.g[i]))):S.open[i]?'didn’t know':'skipped');r.append(el('td','',c.name),y,el('td','',(i===1?'about ':'')+fmt(c.real)));return r}));
+  score=`The Tantri Times, year-end edition: I got ${n} out of 5.\n`+CALLS.map((c,i)=>`${c.name}: ${i===1?'about ':''}${fmt(c.real)}${S.open[i]&&!S.told[i]?` (I said ${fmt(S.g[i])})`:''}`).join('\n')+'\ngenz-economics.com'}
+$('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(score);b.textContent='Copied'}catch{b.textContent='Couldn’t copy here'}setTimeout(()=>b.textContent='Copy my marks',2200)};
+$('#again').onclick=()=>{S.open.fill(0);S.told.fill(0);calls.forEach((p,i)=>{$('.ask',p).hidden=false;$('.ans',p).hidden=true;$('.emb',p).hidden=false;$('.viz',p).hidden=true});go(0)};
+
+bar();
+}
+</script>
+</body>
+</html>

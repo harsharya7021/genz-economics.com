@@ -270,6 +270,7 @@ test("no page scrolls sideways on a phone, loads a missing file, or throws", asy
     await page.open(p);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (over > 1) bad.push(`${p} is ${over}px too wide`);
+    if (p === "/press/2026/") continue; // the New Year edition stands alone, with no site header
     const top = await page.evaluate(() => Math.round(document.querySelector(".site-header").getBoundingClientRect().top + scrollY));
     if (top > 0) bad.push(`${p} header starts ${top}px down`);
   }
