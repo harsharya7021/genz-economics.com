@@ -120,7 +120,7 @@
 /* ── A note opens with its engraving beside the title ── */
 .plate-lead { width: 230px; aspect-ratio: 1; margin: 0 0 1.6rem; }
 .plate-lead .rosette { width: 100%; }
-.plate-lead .plate-obj { left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 78%; max-width: 78%; }
+.plate-lead .plate-obj { left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 82%; max-width: 94%; }
 @media (min-width: 1240px) {
   .post-header.has-plate { width: calc(100% + 270px); display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 2.6rem; }
   .post-header.has-plate > * { grid-column: 1; }
